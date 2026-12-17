@@ -1,0 +1,76 @@
+{
+ "at": "2026-12-17T01:52:43.862Z",
+ "summary": {
+  "checks": 13,
+  "passed": 13,
+  "bytes": 17244,
+  "manager": "GM 垫片（真实 Tampermonkey / Violentmonkey 安装：受限）"
+ },
+ "checks": [
+  {
+   "name": "元数据：只申请 GM_getValue / GM_setValue / GM_registerMenuCommand，没有跨域请求和 @connect",
+   "pass": true,
+   "info": "[\"GM_getValue\",\"GM_setValue\",\"GM_registerMenuCommand\"]"
+  },
+  {
+   "name": "脚本里没有网络调用（fetch / XMLHttpRequest / WebSocket / sendBeacon）",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "反向对照：没选中就按快捷键，只提示不保存",
+   "pass": true,
+   "info": "JD 摘录板：先选中岗位文字，再按 Alt+Shift+J"
+  },
+  {
+   "name": "反向对照：别的组合键（Alt+Shift+K）不触发",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "选中岗位 A 按 Alt+Shift+J：保存 1 条，字段和扩展版一致",
+   "pass": true,
+   "info": "[\"HMI 交互设计师\",\"上海\",{\"min\":25,\"max\":40,\"unit\":\"k/月\",\"raw\":\"25-40K·15薪\",\"months\":15},\"http://127.0.0.1:8932/sim/jobs/job-a.html\",7]"
+  },
+  {
+   "name": "提示里写明岗位、薪资和条数",
+   "pass": true,
+   "info": "已摘录：HMI 交互设计师｜25-40k/月 × 15薪（共 1 条）"
+  },
+  {
+   "name": "换追踪参数重复摘录：更新不新增",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "脚本菜单「摘录选中文字」也能摘录",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "面板在 Shadow DOM 里：网页的恶意全局样式（全部隐藏、全红）不影响面板按钮",
+   "pass": true,
+   "info": "{\"items\":2,\"title\":\"JD 摘录板 · 2 条\",\"display\":\"block\",\"color\":\"rgb(0, 0, 0)\"}"
+  },
+  {
+   "name": "面板里填「Figma, HMI」：岗位 A 命中 29%，写回存储",
+   "pass": true,
+   "info": "[[\"Figma\",\"HMI\"],29]"
+  },
+  {
+   "name": "面板导出 CSV：表头 + 2 行",
+   "pass": true,
+   "info": "jd-clips-2026-12-17.csv"
+  },
+  {
+   "name": "没有任何对外网络请求",
+   "pass": true,
+   "info": "[]"
+  },
+  {
+   "name": "无运行时错误",
+   "pass": true,
+   "info": "[]"
+  }
+ ]
+}

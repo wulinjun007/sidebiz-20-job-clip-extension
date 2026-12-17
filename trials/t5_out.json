@@ -1,0 +1,128 @@
+{
+ "at": "2026-12-17T01:52:56.983Z",
+ "base": "http://127.0.0.1:8933/",
+ "summary": {
+  "checks": 21,
+  "passed": 21,
+  "axe": {
+   "critical": 0,
+   "serious": 0,
+   "moderate": 0,
+   "minor": 0
+  },
+  "axeBoard": {
+   "critical": 0,
+   "serious": 0,
+   "moderate": 0,
+   "minor": 0
+  },
+  "origins": 0
+ },
+ "checks": [
+  {
+   "name": "模拟器运行的 background.js 与下载文件逐字一致",
+   "pass": true,
+   "info": "3245 字符"
+  },
+  {
+   "name": "后台原文件在模拟器里注册了右键菜单",
+   "pass": true,
+   "info": "[\"jobclip\",\"jobclip-open\"]"
+  },
+  {
+   "name": "选中岗位 A → 右键摘录：摘录板出现 1 张卡，角标 1",
+   "pass": true,
+   "info": "[1,\"1\"]"
+  },
+  {
+   "name": "原链接去掉了 utm_source、spm 和 #apply",
+   "pass": true,
+   "info": "http://127.0.0.1:8933/sim/jobs/job-a.html"
+  },
+  {
+   "name": "同一岗位按 Alt+Shift+J 再摘：更新不新增",
+   "pass": true,
+   "info": "同一岗位已存在：更新内容，保留状态和备注：HMI 交互设计师"
+  },
+  {
+   "name": "再摘岗位 B、C：共 3 张，角标 3",
+   "pass": true,
+   "info": "[3,\"3\"]"
+  },
+  {
+   "name": "反向对照：不经用户操作直接读取 → 被拒，角标 !，不新增",
+   "pass": true,
+   "info": "[\"被拒：没有用户操作，扩展读不到这个页面\",\"!\",3]"
+  },
+  {
+   "name": "反向对照：没有选中文字时什么也不存",
+   "pass": true,
+   "info": "没有选中文字，什么也没存"
+  },
+  {
+   "name": "在页面里真的点右键：出现自定义菜单，点「摘录到 JD 摘录板」生效（只选标题也能存）",
+   "pass": true,
+   "info": "[true,\"同一岗位已存在：更新内容，保留状态和备注：HMI 交互设计师\"]"
+  },
+  {
+   "name": "摘录板里勾选 Figma、HMI：岗位 A 命中 29%（技能只取标题 + 任职要求）",
+   "pass": true,
+   "info": "命中 29%"
+  },
+  {
+   "name": "刷新页面后卡片和状态还在（localStorage 模拟 chrome.storage.local）",
+   "pass": true,
+   "info": "[3,\"已投\"]"
+  },
+  {
+   "name": "摘录板导出 CSV：BOM + 表头 + 3 行",
+   "pass": true,
+   "info": "jd-clips-2026-12-17.csv"
+  },
+  {
+   "name": "9 个下载文件与仓库文件逐字一致",
+   "pass": true,
+   "info": "9/9"
+  },
+  {
+   "name": "提供整个仓库 ZIP 链接（GitHub 自动打包）",
+   "pass": true,
+   "info": "https://github.com/wulinjun007/sidebiz-20-job-clip-extension/archive/refs/heads/main.zip"
+  },
+  {
+   "name": "3 张 AI 图都加载并标注「AI 生成」",
+   "pass": true,
+   "info": "[[true,true],[true,true],[true,true]]"
+  },
+  {
+   "name": "十件事章节齐全，验证在最后",
+   "pass": true,
+   "info": "[\"tool\",\"brief\",\"salary\",\"github\",\"principles\",\"scale\",\"risks\",\"models\",\"rounds\",\"verify\"]"
+  },
+  {
+   "name": "axe 主页面无 critical / serious；反向对照会报",
+   "pass": true,
+   "info": "{\"c\":{\"critical\":0,\"serious\":0,\"moderate\":0,\"minor\":0},\"ids\":[]}"
+  },
+  {
+   "name": "axe 扫摘录板（ext/board.html）：无 critical / serious",
+   "pass": true,
+   "info": "{\"c\":{\"critical\":0,\"serious\":0,\"moderate\":0,\"minor\":0},\"ids\":[]}"
+  },
+  {
+   "name": "没有对外网络请求",
+   "pass": true,
+   "info": "[]"
+  },
+  {
+   "name": "无运行时错误",
+   "pass": true,
+   "info": "[]"
+  },
+  {
+   "name": "手机宽度 390：没有横向溢出，模拟器按钮可见",
+   "pass": true,
+   "info": "{\"sw\":390,\"btn\":true}"
+  }
+ ]
+}

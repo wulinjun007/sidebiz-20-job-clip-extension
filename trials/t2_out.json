@@ -1,0 +1,124 @@
+{
+ "at": "2026-12-17T01:52:41.226Z",
+ "summary": {
+  "checks": 22,
+  "passed": 22,
+  "keyboardShortcut": "受限",
+  "browser": "Playwright Chromium（chromium-1259）",
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.0.0 Safari/537.36",
+  "chromeVersion": "160.0.0.0",
+  "extId": "olcjopdigpnpeibloiaehljifinilhig"
+ },
+ "checks": [
+  {
+   "name": "扩展在 Chromium 里加载，manifest 读出名称和版本",
+   "pass": true,
+   "info": "JD 摘录板（示例） 0.1.0"
+  },
+  {
+   "name": "权限只有 4 项，没有任何站点（host）权限",
+   "pass": true,
+   "info": "{\"origins\":[],\"permissions\":[\"activeTab\",\"contextMenus\",\"storage\",\"scripting\"]}"
+  },
+  {
+   "name": "右键菜单已注册（反向对照：不存在的菜单 id 会报错）",
+   "pass": true,
+   "info": "[\"ok\",\"ok\",\"err\"]"
+  },
+  {
+   "name": "反向对照：没有用户手势时，扩展读不到页面（activeTab 未授予），不保存，角标显示 !",
+   "pass": true,
+   "info": "{\"r\":{\"action\":\"error\",\"error\":\"Cannot access contents of the page. Extension manifest must request permission to access the respective host.\"},\"b\":\"!\",\"n\":0}"
+  },
+  {
+   "name": "快捷键 Alt+Shift+J 在无头模式下触发扩展命令（记录结果，不计失败）",
+   "pass": true,
+   "info": "未触发：Playwright 的按键发给网页，不经过浏览器的扩展快捷键（受限，需在真实 Chrome 手动验证）"
+  },
+  {
+   "name": "用扩展自己的取选区函数 + 后台保存：岗位 A 字段全部对上（链接去掉 utm/spm/#）",
+   "pass": true,
+   "info": "{\"title\":\"HMI 交互设计师\",\"company\":\"示例智行科技有限公司\",\"city\":\"上海\",\"exp\":\"3-5年\",\"edu\":\"本科\",\"sal\":[25,40,15],\"url\":\"http://127.0.0.1:8931/sim/jobs/job-a.html\",\"skills\":[\"Figma\",\"ProtoPie\",\"Unity\",\"Kanzi\",\"HMI\",\"车载\",\"交互设计\"]}"
+  },
+  {
+   "name": "换个追踪参数再摘录同一岗位：更新而不是新增",
+   "pass": true,
+   "info": "updated / 1"
+  },
+  {
+   "name": "摘录 B、C 后共 3 条，角标显示 3",
+   "pass": true,
+   "info": "3 / 3"
+  },
+  {
+   "name": "岗位 B：万/月折算、经验和学历不限",
+   "pass": true,
+   "info": "[\"游戏 UI 动效设计师\",{\"max\":25,\"min\":15,\"raw\":\"1.5-2.5万/月\",\"unit\":\"k/月\"},\"不限\",\"不限\",[\"AE\",\"Lottie\",\"Unity\",\"Blender\",\"动效\",\"3D\",\"视觉设计\"]]"
+  },
+  {
+   "name": "岗位 C：日薪实习",
+   "pass": true,
+   "info": "[\"视觉设计实习生\",{\"daily\":[200,300],\"raw\":\"200-300元/天\",\"unit\":\"元/天\"},\"应届/实习\",\"本科及以上\"]"
+  },
+  {
+   "name": "反向对照：空选区不保存",
+   "pass": true,
+   "info": "[\"empty\",3]"
+  },
+  {
+   "name": "摘录板页面列出 3 张卡片",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "勾选我的技能 Figma、HMI：岗位 A 命中 2/7 = 29%",
+   "pass": true,
+   "info": "命中 29%"
+  },
+  {
+   "name": "改状态为「已投」，刷新后仍在（chrome.storage.local）",
+   "pass": true,
+   "info": "已投"
+  },
+  {
+   "name": "搜索「实习」只剩 1 张",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "导出 CSV：带 BOM，表头 + 3 行",
+   "pass": true,
+   "info": "jd-clips-2026-12-17.csv"
+  },
+  {
+   "name": "导出 Markdown：3 个二级标题，A 标注已投",
+   "pass": true,
+   "info": "jd-clips-2026-12-17.md"
+  },
+  {
+   "name": "清空 → 导入别的 JSON 被拒 → 导入备份恢复 3 条且状态保留",
+   "pass": true,
+   "info": "{\"n0\":0,\"badMsg\":\"导入失败：不是 JD 摘录板的备份文件\",\"nBad\":0,\"nBack\":3,\"stBack\":\"已投\"}"
+  },
+  {
+   "name": "反向对照：选区里的 HTML 按文字显示，不执行；javascript: 链接不渲染",
+   "pass": true,
+   "info": "{\"pwned\":false,\"img\":0,\"link\":0}"
+  },
+  {
+   "name": "弹出页显示已摘录数量",
+   "pass": true,
+   "info": "已摘录 4 个岗位"
+  },
+  {
+   "name": "没有任何对外网络请求",
+   "pass": true,
+   "info": "[]"
+  },
+  {
+   "name": "页面无运行时错误",
+   "pass": true,
+   "info": "[]"
+  }
+ ]
+}

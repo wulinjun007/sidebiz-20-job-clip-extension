@@ -1,0 +1,491 @@
+{
+ "at": "2026-12-17T01:52:34.162Z",
+ "summary": {
+  "checks": 35,
+  "passed": 35,
+  "negatives": 8
+ },
+ "checks": [
+  {
+   "name": "薪资 15-25K·14薪",
+   "pass": true,
+   "neg": false,
+   "got": {
+    "min": 15,
+    "max": 25,
+    "unit": "k/月",
+    "raw": "15-25K·14薪",
+    "months": 14
+   },
+   "exp": {
+    "min": 15,
+    "max": 25,
+    "unit": "k/月",
+    "raw": "15-25K·14薪",
+    "months": 14
+   }
+  },
+  {
+   "name": "薪资 20k-35k",
+   "pass": true,
+   "neg": false,
+   "got": {
+    "min": 20,
+    "max": 35,
+    "unit": "k/月",
+    "raw": "20k-35k"
+   },
+   "exp": {
+    "min": 20,
+    "max": 35,
+    "unit": "k/月",
+    "raw": "20k-35k"
+   }
+  },
+  {
+   "name": "薪资 1.5-2万/月",
+   "pass": true,
+   "neg": false,
+   "got": {
+    "min": 15,
+    "max": 20,
+    "unit": "k/月",
+    "raw": "1.5-2万/月"
+   },
+   "exp": {
+    "min": 15,
+    "max": 20,
+    "unit": "k/月",
+    "raw": "1.5-2万/月"
+   }
+  },
+  {
+   "name": "薪资 30-50万/年 折算月薪",
+   "pass": true,
+   "neg": false,
+   "got": {
+    "min": 25,
+    "max": 41.7,
+    "unit": "k/月",
+    "raw": "30-50万/年",
+    "annual": true
+   },
+   "exp": {
+    "min": 25,
+    "max": 41.7,
+    "unit": "k/月",
+    "raw": "30-50万/年",
+    "annual": true
+   }
+  },
+  {
+   "name": "薪资 8千-1.2万（混合单位，月/年未注明）",
+   "pass": true,
+   "neg": false,
+   "got": {
+    "min": 8,
+    "max": 12,
+    "unit": "k/月",
+    "raw": "8千-1.2万",
+    "guessed": true
+   },
+   "exp": {
+    "min": 8,
+    "max": 12,
+    "unit": "k/月",
+    "raw": "8千-1.2万",
+    "guessed": true
+   }
+  },
+  {
+   "name": "薪资 25-40万（未注明，数值大按年推断）",
+   "pass": true,
+   "neg": false,
+   "got": {
+    "min": 20.8,
+    "max": 33.3,
+    "unit": "k/月",
+    "raw": "25-40万",
+    "annual": true,
+    "guessed": true
+   },
+   "exp": {
+    "min": 20.8,
+    "max": 33.3,
+    "unit": "k/月",
+    "raw": "25-40万",
+    "annual": true,
+    "guessed": true
+   }
+  },
+  {
+   "name": "实习 200-300元/天",
+   "pass": true,
+   "neg": false,
+   "got": {
+    "daily": [
+     200,
+     300
+    ],
+    "unit": "元/天",
+    "raw": "200-300元/天"
+   },
+   "exp": {
+    "daily": [
+     200,
+     300
+    ],
+    "unit": "元/天",
+    "raw": "200-300元/天"
+   }
+  },
+  {
+   "name": "面议",
+   "pass": true,
+   "neg": false,
+   "got": {
+    "negotiable": true,
+    "raw": "面议"
+   },
+   "exp": {
+    "negotiable": true,
+    "raw": "面议"
+   }
+  },
+  {
+   "name": "负样本：3-5年经验不是薪资",
+   "pass": true,
+   "neg": true,
+   "got": null,
+   "exp": null
+  },
+  {
+   "name": "负样本：2025-2026 校招不是薪资",
+   "pass": true,
+   "neg": true,
+   "got": null,
+   "exp": null
+  },
+  {
+   "name": "负样本：电话号码不是薪资",
+   "pass": true,
+   "neg": true,
+   "got": null,
+   "exp": null
+  },
+  {
+   "name": "负样本：倒挂区间 20-15k 拒绝",
+   "pass": true,
+   "neg": true,
+   "got": null,
+   "exp": null
+  },
+  {
+   "name": "经验 3-5年",
+   "pass": true,
+   "neg": false,
+   "got": "3-5年",
+   "exp": "3-5年"
+  },
+  {
+   "name": "经验不限",
+   "pass": true,
+   "neg": false,
+   "got": "不限",
+   "exp": "不限"
+  },
+  {
+   "name": "经验 5年以上",
+   "pass": true,
+   "neg": false,
+   "got": "5年以上",
+   "exp": "5年以上"
+  },
+  {
+   "name": "负样本：年份区间不是经验",
+   "pass": true,
+   "neg": true,
+   "got": "",
+   "exp": ""
+  },
+  {
+   "name": "负样本：年薪区间不是经验",
+   "pass": true,
+   "neg": true,
+   "got": "",
+   "exp": ""
+  },
+  {
+   "name": "学历 本科及以上",
+   "pass": true,
+   "neg": false,
+   "got": "本科及以上",
+   "exp": "本科及以上"
+  },
+  {
+   "name": "学历 取最先出现的",
+   "pass": true,
+   "neg": false,
+   "got": "硕士",
+   "exp": "硕士"
+  },
+  {
+   "name": "学历不限",
+   "pass": true,
+   "neg": false,
+   "got": "不限",
+   "exp": "不限"
+  },
+  {
+   "name": "城市取最先出现的（南京西路不算南京）",
+   "pass": true,
+   "neg": false,
+   "got": "上海",
+   "exp": "上海"
+  },
+  {
+   "name": "城市 深圳/广州",
+   "pass": true,
+   "neg": false,
+   "got": "深圳",
+   "exp": "深圳"
+  },
+  {
+   "name": "技能识别",
+   "pass": true,
+   "neg": false,
+   "got": [
+    "Figma",
+    "AE",
+    "Unity",
+    "UE",
+    "HMI",
+    "座舱",
+    "动效",
+    "3D"
+   ],
+   "exp": [
+    "Figma",
+    "AE",
+    "Unity",
+    "UE",
+    "HMI",
+    "座舱",
+    "动效",
+    "3D"
+   ]
+  },
+  {
+   "name": "负样本：英文单词里的子串不算技能",
+   "pass": true,
+   "neg": true,
+   "got": [],
+   "exp": []
+  },
+  {
+   "name": "技能命中率",
+   "pass": true,
+   "neg": false,
+   "got": {
+    "hit": [
+     "Figma",
+     "Unity"
+    ],
+    "miss": [
+     "AE"
+    ],
+    "ratio": 67
+   },
+   "exp": {
+    "hit": [
+     "Figma",
+     "Unity"
+    ],
+    "miss": [
+     "AE"
+    ],
+    "ratio": 67
+   }
+  },
+  {
+   "name": "链接去追踪参数并排序",
+   "pass": true,
+   "neg": false,
+   "got": "https://jobs.example.com/job/123?a=1&b=2",
+   "exp": "https://jobs.example.com/job/123?a=1&b=2"
+  },
+  {
+   "name": "整条摘录字段",
+   "pass": true,
+   "neg": false,
+   "got": {
+    "title": "HMI 交互设计师",
+    "company": "某某智能汽车科技有限公司",
+    "city": "上海",
+    "exp": "3-5年",
+    "edu": "本科",
+    "sal": [
+     25,
+     40,
+     15
+    ],
+    "skills": [
+     "Figma",
+     "ProtoPie",
+     "Kanzi",
+     "HMI",
+     "交互设计"
+    ],
+    "ratio": 40,
+    "url": "https://jobs.example.com/a",
+    "status": "待投"
+   },
+   "exp": {
+    "title": "HMI 交互设计师",
+    "company": "某某智能汽车科技有限公司",
+    "city": "上海",
+    "exp": "3-5年",
+    "edu": "本科",
+    "sal": [
+     25,
+     40,
+     15
+    ],
+    "skills": [
+     "Figma",
+     "ProtoPie",
+     "Kanzi",
+     "HMI",
+     "交互设计"
+    ],
+    "ratio": 40,
+    "url": "https://jobs.example.com/a",
+    "status": "待投"
+   }
+  },
+  {
+   "name": "首行只有薪资时，标题取页面标题第一段",
+   "pass": true,
+   "neg": false,
+   "got": [
+    "视觉设计师",
+    "示例公司"
+   ],
+   "exp": [
+    "视觉设计师",
+    "示例公司"
+   ]
+  },
+  {
+   "name": "重复摘录同一岗位：更新而不是新增，保留状态和备注",
+   "pass": true,
+   "neg": false,
+   "got": [
+    "updated",
+    1,
+    "已投",
+    "周五跟进",
+    "2026-12-17T02:00:00.000Z"
+   ],
+   "exp": [
+    "updated",
+    1,
+    "已投",
+    "周五跟进",
+    "2026-12-17T02:00:00.000Z"
+   ]
+  },
+  {
+   "name": "只选标题再摘同一岗位：不冲掉公司、薪资、技能和完整原文",
+   "pass": true,
+   "neg": false,
+   "got": [
+    "updated",
+    "某某智能汽车科技有限公司",
+    40,
+    5,
+    true,
+    "已投",
+    20
+   ],
+   "exp": [
+    "updated",
+    "某某智能汽车科技有限公司",
+    40,
+    5,
+    true,
+    "已投",
+    20
+   ]
+  },
+  {
+   "name": "技能只取「标题 + 任职要求」：职责里的「与视觉、动效协作」不算",
+   "pass": true,
+   "neg": false,
+   "got": [
+    [
+     "Figma",
+     "HMI"
+    ],
+    "标题 + 任职要求"
+   ],
+   "exp": [
+    [
+     "Figma",
+     "HMI"
+    ],
+    "标题 + 任职要求"
+   ]
+  },
+  {
+   "name": "负样本：没有要求段时仍用全文",
+   "pass": true,
+   "neg": true,
+   "got": "全文",
+   "exp": "全文"
+  },
+  {
+   "name": "超长选区截断到 4000 字并标记",
+   "pass": true,
+   "neg": false,
+   "got": [
+    4000,
+    true
+   ],
+   "exp": [
+    4000,
+    true
+   ]
+  },
+  {
+   "name": "CSV：BOM、公式注入防护、逗号转义",
+   "pass": true,
+   "neg": false,
+   "got": [
+    true,
+    true,
+    true
+   ],
+   "exp": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "Markdown 导出含标题、薪资和缺失技能",
+   "pass": true,
+   "neg": false,
+   "got": [
+    true,
+    true,
+    true
+   ],
+   "exp": [
+    true,
+    true,
+    true
+   ]
+  }
+ ]
+}

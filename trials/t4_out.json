@@ -1,0 +1,94 @@
+{
+ "at": "2026-12-17T01:53:15.005Z",
+ "versions": {
+  "web-ext": "10.10.0",
+  "@mozilla/readability": "0.6.0",
+  "turndown": "7.2.5",
+  "jsdom": "31.3.0"
+ },
+ "tests": {
+  "webext": {
+   "pass": {
+    "exit": 0,
+    "ms": 1150,
+    "count": 3,
+    "summary": {
+     "errors": 0,
+     "notices": 0,
+     "warnings": 3
+    },
+    "errors": [],
+    "warnings": [
+     "BACKGROUND_SERVICE_WORKER_IGNORED: Unsupported \"/background/service_worker\" manifest property is ignored by Firefox.",
+     "UNSAFE_VAR_ASSIGNMENT: Unsafe assignment to innerHTML",
+     "UNSAFE_VAR_ASSIGNMENT: Unsafe assignment to innerHTML"
+    ],
+    "notices": []
+   },
+   "negative": {
+    "exit": 0,
+    "ms": 1425,
+    "count": 8,
+    "summary": {
+     "errors": 0,
+     "notices": 0,
+     "warnings": 8
+    },
+    "errors": [],
+    "warnings": [
+     "MANIFEST_PERMISSIONS: /permissions: Invalid permissions \"<all_urls>\" at 4.",
+     "MANIFEST_CSP_UNSAFE_EVAL: \"content_security_policy.extension_pages\" allows 'eval', which has strong security and performance implications.",
+     "MANIFEST_CSP: \"content_security_policy.extension_pages\" allows remote code execution in manifest.json",
+     "BACKGROUND_SERVICE_WORKER_IGNORED: Unsupported \"/background/service_worker\" manifest property is ignored by Firefox.",
+     "UNSAFE_VAR_ASSIGNMENT: Unsafe assignment to innerHTML",
+     "UNSAFE_VAR_ASSIGNMENT: Unsafe assignment to innerHTML",
+     "NO_IMPLIED_EVAL: Implied eval. Consider passing a function instead of a string.",
+     "UNSAFE_VAR_ASSIGNMENT: Unsafe assignment to innerHTML"
+    ],
+    "notices": []
+   }
+  },
+  "readability": {
+   "title": "HMI 交互设计师 - 示例招聘网",
+   "length": 142,
+   "hasDuty": true,
+   "hasAsideNoise": false,
+   "hasTip": false,
+   "selectionLength": 151
+  },
+  "turndown": {
+   "md": "# HMI 交互设计师\n\n示例智行科技有限公司\n\n上海 · 3-5年 · 本科\n\n25-40K·15薪\n\n## 岗位职责\n\n负责智能座舱 HMI 的交互方案，输出流程图、线框和高保真原型；与视觉、动效和研发协作落地。\n\n## 任职要求\n\n熟练使用 Figma、ProtoPie；了解 Kanzi 或 Unity；有车载项目经验优先。",
+   "hasH1": true,
+   "hasH2": true,
+   "evil": "岗位alert(1)![](x)说明"
+  }
+ },
+ "summary": {
+  "webext": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "allowedWarnings": [
+    "BACKGROUND_SERVICE_WORKER_IGNORED",
+    "UNSAFE_VAR_ASSIGNMENT"
+   ],
+   "unexpected": [],
+   "negativeNewCodes": [
+    "MANIFEST_PERMISSIONS",
+    "MANIFEST_CSP_UNSAFE_EVAL",
+    "MANIFEST_CSP",
+    "NO_IMPLIED_EVAL"
+   ],
+   "negativeCaught": true,
+   "ms": 1150
+  },
+  "readability": {
+   "pass": true,
+   "chars": 142
+  },
+  "turndown": {
+   "pass": true,
+   "scriptTextLeaks": true
+  }
+ }
+}

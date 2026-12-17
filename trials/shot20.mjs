@@ -1,0 +1,40 @@
+// shot20：截图 + 文案检查。URLX 指向线上时 SHOTS 指定输出目录。
+import { chromium } from 'playwright-core'; import fs from 'node:fs'; import path from 'node:path';
+import { serve } from './serve.mjs';
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+let server = null; let BASE = process.env.URLX; if (!BASE) { server = await serve(ROOT, 8934); BASE = 'http://127.0.0.1:8934/'; }
+const OUT = process.env.SHOTS ? path.resolve(process.env.SHOTS) : path.join(ROOT, 'screenshots'); fs.mkdirSync(OUT, { recursive: true });
+const checks = []; const ok = (name, pass, info = '') => checks.push({ name, pass: !!pass, info: typeof info === 'string' ? info : JSON.stringify(info) });
+const b = await chromium.launch({ headless: true }); const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+await p.goto(BASE + 'index.html'); await p.waitForFunction(() => window.SIM && window.SIM.ready); await p.evaluate(() => { localStorage.clear(); SIM.mock.reset(); });
+await p.waitForTimeout(300);
+await p.screenshot({ path: path.join(OUT, '01-hero.png') });
+await p.click('#selAll'); await p.click('#btnMenu'); await p.waitForTimeout(400);
+for (const i of [1, 2]) { await p.evaluate(i => SIM.open(i), i); await p.waitForTimeout(600); await p.click('#selAll'); await p.click('#btnMenu'); await p.waitForTimeout(400); }
+await p.frameLocator('#boardFrame').locator('.chip[data-s="Figma"]').click(); await p.frameLocator('#boardFrame').locator('.chip[data-s="HMI"]').click(); await p.waitForTimeout(400);
+const shot = async (sel, name) => { const el = p.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await el.screenshot({ path: path.join(OUT, name) }); };
+await shot('#tool .sim', '02-sim.png'); await shot('#brief', '03-brief.png'); await shot('#github .cards', '04-cards.png');
+await shot('#github img.wide', '05-scores.png'); await shot('#tool img.wide', '06-branch.png'); await shot('#verify', '07-verify.png'); await shot('#rounds', '08-rounds.png');
+const m = await b.newPage({ viewport: { width: 390, height: 844 } }); await m.goto(BASE + 'index.html'); await m.waitForFunction(() => window.SIM && window.SIM.ready);
+await m.screenshot({ path: path.join(OUT, '09-mobile-hero.png') }); await m.locator('#tool').scrollIntoViewIfNeeded(); await m.screenshot({ path: path.join(OUT, '10-mobile-sim.png') });
+const html = await p.content(); const text = await p.evaluate(() => { const c = document.querySelector('main').cloneNode(true); const r = c.querySelector('#rounds'); if (r) r.remove(); return c.innerText; });
+const CL = '赋能 闭环 抓手 颠覆 极致 一站式 全方位 无缝 助力 打造 引领 重新定义 不仅仅是 不只是 而是 而不是 正好 恰好 本身也是 不靠 值得一提 总而言之 众所周知 毋庸置疑'.split(' ');
+const hits = CL.filter(w => text.includes(w));
+ok('套话词扫描（去掉 09 节）0 命中', hits.length === 0, hits);
+ok('建议值标注 ≥3 处', (text.match(/建议值/g) || []).length >= 3, (text.match(/建议值/g) || []).length);
+ok('推断标注 ≥5 处', (text.match(/推断/g) || []).length >= 5, (text.match(/推断/g) || []).length);
+ok('受限项写明（快捷键、上架、真实管理器、你本人的 Chrome）', ['快捷键', '上架', '真实管理器', '你本人'].every(w => text.includes(w)) && (text.match(/受限/g) || []).length >= 5, (text.match(/受限/g) || []).length);
+ok('写明不采集、不联网、不绕过登录或付费墙', text.includes('不联网') && text.includes('不绕过付费墙') && text.includes('不登录'));
+ok('和 10 / 09 / 19 / 05 方向的关系表', ['10 游戏 / HMI 设计岗位日更表', '09 AI 自动化工作流套餐', '19 Figma 提效小插件', '05 汽车 HMI 知识库'].every(w => text.includes(w)));
+ok('证据口径：闲鱼全店累计、小红书第三方榜单', text.includes('全店累计') && text.includes('第三方榜单'));
+ok('AI 图片标注「AI 生成」≥3 处', (html.match(/AI 生成/g) || []).length >= 3);
+const nImg = await p.evaluate(() => document.querySelectorAll('img').length);
+ok('图片数量（20 张项目卡 + 3 张 AI 图 + 3 张图表）', nImg === 26, nImg);
+const rounds = await p.evaluate(() => document.querySelectorAll('#rounds li').length);
+ok('页面上 5 轮迭代', rounds === 5, rounds);
+const brokenImg = await p.evaluate(async () => { const L = [...document.querySelectorAll('img')]; for (const i of L) { i.loading = 'eager'; i.scrollIntoView(); } await new Promise(r => setTimeout(r, 800)); return L.filter(i => !i.naturalWidth).map(i => i.getAttribute('src') || i.id); });
+ok('图片全部能加载', brokenImg.length === 0, brokenImg);
+await b.close(); if (server) server.close();
+const summary = { total: checks.length, passed: checks.filter(c => c.pass).length, imgs: nImg };
+fs.writeFileSync(path.join(OUT, 'shot20.json'), JSON.stringify({ at: new Date().toISOString(), base: BASE, summary, checks }, null, 1));
+console.log(JSON.stringify(summary)); checks.filter(c => !c.pass).forEach(c => console.log('FAIL', c.name, '→', c.info));

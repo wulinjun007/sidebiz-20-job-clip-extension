@@ -1,0 +1,66 @@
+{
+ "at": "2026-12-17T01:56:03.042Z",
+ "base": "https://wulinjun007.github.io/sidebiz-20-job-clip-extension/",
+ "summary": {
+  "total": 11,
+  "passed": 11,
+  "imgs": 26
+ },
+ "checks": [
+  {
+   "name": "套话词扫描（去掉 09 节）0 命中",
+   "pass": true,
+   "info": "[]"
+  },
+  {
+   "name": "建议值标注 ≥3 处",
+   "pass": true,
+   "info": "7"
+  },
+  {
+   "name": "推断标注 ≥5 处",
+   "pass": true,
+   "info": "23"
+  },
+  {
+   "name": "受限项写明（快捷键、上架、真实管理器、你本人的 Chrome）",
+   "pass": true,
+   "info": "13"
+  },
+  {
+   "name": "写明不采集、不联网、不绕过登录或付费墙",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "和 10 / 09 / 19 / 05 方向的关系表",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "证据口径：闲鱼全店累计、小红书第三方榜单",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "AI 图片标注「AI 生成」≥3 处",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "图片数量（20 张项目卡 + 3 张 AI 图 + 3 张图表）",
+   "pass": true,
+   "info": "26"
+  },
+  {
+   "name": "页面上 5 轮迭代",
+   "pass": true,
+   "info": "5"
+  },
+  {
+   "name": "图片全部能加载",
+   "pass": true,
+   "info": "[]"
+  }
+ ]
+}

@@ -61,10 +61,39 @@ let same = 0; for (const h of dls) { const t = await p.evaluate(h => fetch(h).th
 ok('9 个下载文件与仓库文件逐字一致', dls.length === 9 && same === 9, same + '/' + dls.length);
 const zip = await p.getAttribute('.dl a[href$="main.zip"]', 'href');
 ok('提供整个仓库 ZIP 链接（GitHub 自动打包）', zip === 'https://github.com/wulinjun007/sidebiz-20-job-clip-extension/archive/refs/heads/main.zip', zip);
-const imgs = await p.evaluate(() => ['heroImg', 'cardsImg', 'privacyImg'].map(id => { const i = document.getElementById(id); return [i.naturalWidth > 0, /AI 生成/.test(i.closest('figure').textContent)]; }));
-ok('3 张 AI 图都加载并标注「AI 生成」', imgs.every(x => x[0] && x[1]), imgs);
-const ids = await p.evaluate(() => [...document.querySelectorAll('main > section')].map(s => s.id));
-ok('十件事章节齐全，验证在最后', JSON.stringify(ids) === JSON.stringify(['tool', 'brief', 'salary', 'github', 'principles', 'scale', 'risks', 'models', 'rounds', 'verify']), ids);
+const site = await p.evaluate(() => ({
+  sections: [...document.querySelectorAll('main > .chapter-section')].map(s => s.id),
+  repos: document.querySelectorAll('.repo-card').length,
+  featured: document.querySelectorAll('.repo-card.is-featured').length,
+  bars: document.querySelectorAll('.rb-row').length,
+  mapDots: document.querySelectorAll('.map-dot').length,
+  risks: document.querySelectorAll('.risk-item').length,
+  refs: document.querySelectorAll('.ref-chip').length,
+  parsed: (document.querySelector('#parseOutput') || {}).textContent || '',
+  dl: document.querySelectorAll('.dl a[download]').length
+}));
+ok('七个章节齐全：总览到策略与边界', JSON.stringify(site.sections) === JSON.stringify(['overview', 'tool', 'flow', 'github', 'global', 'verify', 'strategy']), site.sections);
+ok('20 个仓库卡片、4 个实测主卡、20 行分数图', site.repos === 20 && site.featured === 4 && site.bars === 20, [site.repos, site.featured, site.bars]);
+ok('实时解析调用核心：岗位 A 命中 29%', site.parsed.includes('HMI 交互设计师') && site.parsed.includes('命中 29%') && site.parsed.includes('25-40k/月 × 15薪'), site.parsed.slice(0, 90));
+await p.click('.filter-btn[data-group="tested"]'); await p.waitForTimeout(250);
+const vis = await p.locator('.repo-card:not(.is-hidden)').count();
+ok('筛选「实测」只剩 4 个', vis === 4, vis);
+await p.click('.filter-btn[data-group="all"]'); await p.waitForTimeout(150);
+await p.click('.repo-card[data-rank="1"]'); await p.waitForTimeout(250);
+const rd = await p.textContent('#repoDialog'); const rdOpen = await p.isVisible('#repoDialog');
+ok('点开仓库卡出现详情弹窗', rdOpen && rd.includes('核心机制') && rd.includes('实测证据') && rd.includes('边界与注意'), rd.slice(0, 90));
+await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+await p.fill('#parseInput', '视觉设计实习生\n示例出行科技有限公司\n深圳 · 应届/在校 · 本科及以上\n200-300元/天\n\n职位描述\n参与 App 视觉设计和运营图制作，熟悉 Figma。'); await p.waitForTimeout(300);
+const parsed2 = await p.textContent('#parseOutput');
+ok('改一段文字，实时解析更新为实习日薪', parsed2.includes('视觉设计实习生') && parsed2.includes('200-300 元/天') && parsed2.includes('Figma'), parsed2.slice(0, 100));
+await p.click('.map-dot[data-id="huntr"]'); await p.waitForTimeout(150);
+const mapNote = await p.textContent('#mapNote');
+ok('全球定位图 9 个点，点击可看说明', site.mapDots === 9 && mapNote.includes('Huntr') && mapNote.includes('卡片只放本机'), [site.mapDots, mapNote.slice(0, 80)]);
+await p.click('#openRiskDialog'); await p.waitForTimeout(200);
+const riskCount = await p.locator('#riskModalList .risk-modal-item').count();
+ok('20 项风险清单可打开', riskCount === 20, riskCount);
+await p.keyboard.press('Escape');
+ok('8 个设计参考链接与 9 个本地下载文件', site.refs === 8 && site.dl === 9, [site.refs, site.dl]);
 await p.addScriptTag({ content: AXE });
 const ax = await p.evaluate(async () => { const r = await axe.run(document, { resultTypes: ['violations'], iframes: false }); const c = { critical: 0, serious: 0, moderate: 0, minor: 0 }; r.violations.forEach(v => c[v.impact] = (c[v.impact] || 0) + v.nodes.length); return { c, ids: r.violations.map(v => v.id + ':' + v.nodes.length) }; });
 const neg = await p.evaluate(async () => { const el = document.createElement('button'); document.querySelector('main').appendChild(el); const r = await axe.run(el, { runOnly: ['button-name'] }); el.remove(); return r.violations.length; });
@@ -78,6 +107,9 @@ ok('无运行时错误', errs.length === 0, errs);
 const m = await ctx.newPage(); await m.setViewportSize({ width: 390, height: 844 }); await m.goto(BASE + 'index.html'); await m.waitForFunction(() => window.SIM && window.SIM.ready);
 const mob = await m.evaluate(() => ({ sw: document.documentElement.scrollWidth, btn: !!document.getElementById('btnMenu').offsetWidth }));
 ok('手机宽度 390：没有横向溢出，模拟器按钮可见', mob.sw <= 391 && mob.btn, mob);
+await m.click('#navToggle'); await m.waitForTimeout(400);
+const nav = await m.evaluate(() => ({ open: document.getElementById('sidebar').classList.contains('is-open'), scrim: !document.getElementById('navScrim').hidden, exp: document.getElementById('navToggle').getAttribute('aria-expanded') }));
+ok('手机导航抽屉可开，遮罩与 aria-expanded 同步', nav.open && nav.scrim && nav.exp === 'true', nav);
 await browser.close(); if (server) server.close();
 const summary = { checks: checks.length, passed: checks.filter(c => c.pass).length, axe: ax.c, axeBoard: axB.c, origins: reqs.size };
 fs.mkdirSync(path.dirname(OUT), { recursive: true });

@@ -1,13 +1,13 @@
 {
- "at": "2026-12-17T01:52:41.226Z",
+ "at": "2026-12-17T16:14:38.705Z",
  "summary": {
   "checks": 22,
   "passed": 22,
   "keyboardShortcut": "受限",
   "browser": "Playwright Chromium（chromium-1259）",
-  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.0.0 Safari/537.36",
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.0.0 Safari/537.36",
   "chromeVersion": "160.0.0.0",
-  "extId": "olcjopdigpnpeibloiaehljifinilhig"
+  "extId": "pjnhkgjogiooblbpicimmdfknhmidabn"
  },
  "checks": [
   {

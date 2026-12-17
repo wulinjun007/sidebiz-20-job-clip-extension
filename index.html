@@ -1,61 +1,753 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>20 · 浏览器效率插件：JD 摘录板（扩展 + 油猴脚本）</title>
-<meta name="description" content="方向 20：面向求职设计师的浏览器扩展和油猴脚本，只读选中文字，数据存在本机。含可运行模拟器、真实扩展测试和 20 个 GitHub 项目核验。">
-<link rel="stylesheet" href="styles.css"></head>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JD 摘录板 · 把招聘页上的 JD 摘成卡片</title>
+<meta name="description" content="JD 摘录板：Chrome MV3 扩展 + 油猴脚本。只读你选中的岗位文字，拆出薪资、经验、技能，存在本机。含可运行模拟器、20 个 GitHub 项目核验、全球同类产品坐标与完整测试记录。">
+<meta name="theme-color" content="#050506">
+<meta property="og:title" content="JD 摘录板 · 把 JD，摘成卡片。">
+<meta property="og:description" content="只读选区，不联网，不上传。Chrome 扩展 + 油猴脚本，专为求职设计师做的小工具。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wulinjun007.github.io/sidebiz-20-job-clip-extension/">
+<meta property="og:image" content="https://wulinjun007.github.io/sidebiz-20-job-clip-extension/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
 <body>
-<a class="skip" href="#tool">跳到模拟器</a>
-<main>
-<header class="hero" id="top"><div class="htxt">
-<p class="kicker">SIDEBIZ · 20 · 浏览器扩展 / 油猴脚本</p>
-<h1>招聘页上<span class="hl">选中</span>，<br>岗位卡片就<span class="hl2">存好</span>了</h1>
-<p>JD 摘录板：一个 Chrome 扩展加一个油猴脚本。选中岗位文字，右键或按 Alt+Shift+J，薪资、经验、技能自动拆开，存在你自己的电脑上。真实扩展在 Chromium 里跑过 22 项检查；页面里的模拟器运行的是同一份源码。上架商店还没做，等你决定。</p>
-<div class="facts"><div><b>4</b><span>项权限，没有站点权限</span></div><div><b>0</b><span>次对外网络请求（t2 / t3 / t5）</span></div><div><b>35</b><span>条核心单测，含 8 个负样本</span></div></div>
-<nav class="toc"><a href="#tool">05 模拟器</a><a href="#brief">01 需求</a><a href="#salary">02 年薪</a><a href="#github">03 GitHub</a><a href="#principles">04 七问</a><a href="#scale">06 百倍</a><a href="#risks">07 风险</a><a href="#models">08 模型</a><a href="#rounds">09 迭代</a><a href="#verify">10 验证</a></nav></div>
-<figure class="himg"><img id="heroImg" alt="示意图：网页文字被剪成卡片放进盒子（AI 生成）"><figcaption>示意图（AI 生成）</figcaption></figure></header>
-<section id="tool"><div class="sh"><span class="no">05</span><h2>插件模拟器：在网页里跑扩展的原文件</h2></div><p class="lead">左边是虚构招聘页，右边是扩展的摘录板 ext/board.html。后台逻辑就是 ext/background.js 原文件，chrome.* API 由 sim/mock-chrome.js 模拟；activeTab 也按真实规则：没有用户操作时读不到页面。</p>
-<div class="sim">
- <div class="browser" id="browser">
-  <div class="cbar"><div id="tabs" role="tablist" aria-label="示例招聘页"></div>
-   <div class="addr"><span class="lock" aria-hidden="true">◎</span><span id="addr"></span><span class="exticon" title="JD 摘录板（扩展图标）">JD<span id="badge" hidden></span></span></div></div>
-  <iframe id="jobFrame" title="虚构招聘页"></iframe>
-  <div id="ctxMenu" role="menu" hidden><button type="button" role="menuitem">摘录到 JD 摘录板</button></div>
- </div>
- <div class="simctl" role="group" aria-label="模拟器操作">
-  <button type="button" id="selAll" class="btn">① 选中整段 JD</button>
-  <button type="button" id="btnMenu" class="btn mint">② 右键 → 摘录到 JD 摘录板</button>
-  <button type="button" id="btnCmd" class="btn">或 按 Alt+Shift+J</button>
-  <button type="button" id="btnNoGesture" class="btn sal">反向对照：不经用户操作去读取</button>
-  <button type="button" id="btnReset" class="btn">清空数据</button>
-  <button type="button" id="btnRaw" class="btn" aria-expanded="false">查看存储 JSON</button>
- </div>
- <p class="small">也可以在左边页面里自己拖选文字，再点右键。数据只存在这个浏览器的 localStorage 里。</p>
- <div id="boardWrap"><iframe id="boardFrame" title="扩展摘录板 ext/board.html"></iframe></div>
- <div class="logs"><div><h3>chrome API 调用记录</h3><ol id="apiLog"></ol></div><pre id="raw" hidden></pre></div>
- <div id="simToast" role="status" aria-live="polite"></div>
-</div>
-<h3>下载</h3><p class="dl"><a class="btn" href="ext/manifest.json" download>manifest.json · 清单</a><a class="btn" href="ext/background.js" download>background.js · 后台</a><a class="btn" href="ext/lib/jobclip-core.js" download>jobclip-core.js · 核心</a><a class="btn" href="ext/board.html" download>board.html · 摘录板</a><a class="btn" href="ext/board.js" download>board.js</a><a class="btn" href="ext/board.css" download>board.css</a><a class="btn" href="ext/popup.html" download>popup.html · 弹出页</a><a class="btn" href="ext/popup.js" download>popup.js</a><a class="btn" href="userscript/jobclip.user.js" download>jobclip.user.js · 油猴脚本</a><a class="btn mint" href="https://github.com/wulinjun007/sidebiz-20-job-clip-extension/archive/refs/heads/main.zip">整个仓库 ZIP（GitHub 自动打包）</a></p>
-<p class="small">安装扩展：解压后打开 chrome://extensions → 开启开发者模式 → 加载已解压的扩展程序 → 选 ext 文件夹。油猴：在管理器里新建脚本，粘贴 jobclip.user.js。上架 Chrome 商店或油猴平台：受限，等你决定。</p>
-<h3>三条分支</h3><img class="wide" src="media/branch.svg" alt="三条分支：正常摘录、空选区不保存、无用户操作时注入被拒">
-</section>
-<section id="brief"><div class="sh"><span class="no">01</span><h2>重写需求，再按 ①–⑤ 给方案</h2></div><p class="lead">结论先行：值得做 7 天验证，但首发只做「求职中的设计师摘录 JD」这一个场景；同类免费扩展已经存在（源码公开），收费点放在词表、模板和定制上，本插件代码用 MIT 开源（推断）。</p><h3>和前几个方向的关系</h3><div class="tw"><table><thead><tr><th scope="col">方向</th><th scope="col">关系</th><th scope="col">本方向怎么用</th></tr></thead><tbody><tr><td>10 游戏 / HMI 设计岗位日更表</td><td>10 是岗位信息的汇总表；20 是你在任意招聘页上的采集端</td><td>CSV 字段（岗位、公司、城市、薪资、技能、状态、链接）可以对齐 10 的表头</td></tr><tr><td>09 AI 自动化工作流套餐</td><td>09 卖定制服务；20 卖标准小工具</td><td>定制版的服务边界（不代装、不远程）沿用 09 的写法</td></tr><tr><td>19 Figma 提效小插件</td><td>同属「可下载的小工具」</td><td>沿用 19 的做法：官方 lint + 反向对照 + 网页模拟器跑原文件</td></tr><tr><td>05 汽车 HMI 知识库</td><td>技能词表的来源</td><td>词表里的 HMI、座舱、车载、Kanzi、Qt 来自 HMI 岗位常见要求（推断）</td></tr></tbody></table></div><h3>原需求没提、但要先定的 6 件事</h3><div class="tw"><table><thead><tr><th scope="col">事项</th><th scope="col">决定</th><th scope="col">原因</th></tr></thead><tbody><tr><td>首发人群</td><td>求职中的 UI / 交互 / HMI 设计师</td><td>你本人正在找 HMI 岗位，能每天自用验证；另外两类人群已有成熟工具（见 ①）</td></tr><tr><td>读什么</td><td>只读用户选中的文字，不抓整页</td><td>隐私承诺简单可验证；不依赖招聘网站的页面结构，页面改版不影响读取；但薪资、年限的写法变了仍可能识别不出</td></tr><tr><td>数据放哪</td><td>扩展用 chrome.storage.local，油猴用脚本管理器存储；可备份 JSON</td><td>不需要账号和服务器；没有数据泄露面</td></tr><tr><td>扩展还是油猴</td><td>两个都给：扩展为主，油猴脚本给不想装扩展的人</td><td>同一份核心逻辑（lib/jobclip-core.js），t2、t3 分别测</td></tr><tr><td>卖什么</td><td>代码开源免费；卖词表包、导入模板、定制服务</td><td>GitHub 上已有 2 个中文求职投递扩展免费公开源码（一个 MIT 开源，一个 PolyForm 非商用许可，本次核验），单卖代码难有理由（推断）</td></tr><tr><td>怎么上架</td><td>上架 Chrome 商店和油猴平台都标为受限，等你决定</td><td>商店开发者账号、审核规则、费用都要你本人确认（未核实）</td></tr></tbody></table></div><h3>① 三类人群：重复操作、触发时刻、选谁首发</h3><div class="tw"><table><thead><tr><th scope="col">人群</th><th scope="col">重复操作</th><th scope="col">触发时刻</th><th scope="col">现成替代</th><th scope="col">付费意愿</th><th scope="col">结论</th></tr></thead><tbody><tr><td>求职者（设计岗）</td><td>复制 JD 到表格；记薪资、城市、经验；对照自己会不会；记投递状态</td><td>集中投递期一天看几十个岗位；面试前回看 JD</td><td>Excel / 飞书表格；2 个免费的投递扩展（源码公开）</td><td>低到中（推断）</td><td>首发：你本人就是用户；差异放在技能命中和不联网</td></tr><tr><td>设计师（逛灵感站）</td><td>截图、存链接、打标签、归档</td><td>做方案前集中找参考</td><td>Eagle、Pinterest 收藏、浏览器书签（推断）</td><td>中（推断）</td><td>不首发：素材版权风险高，成熟工具多</td></tr><tr><td>信息整理 / 研究者</td><td>摘段落、记来源、汇总成笔记</td><td>写竞品分析、周报</td><td>Obsidian Web Clipper、Notion 剪藏</td><td>低（推断）</td><td>不首发：obsidian-clipper 开源且免费</td></tr></tbody></table></div><p class="note">已知证据：① 闲鱼「卡卷小助手接定制」（脚本 / 自动化软件定制）来闲鱼 6 年，全店卖出 63,454，好评率 97%，这是全店累计，包含各种定制，不是单品销量；挂牌 ¥6.66 不是真实客单价。② 小红书垂类小工具 13 个商品累计已售 5,642，中位 28 元，来自第三方榜单的累计口径，不是月销。③ 本次在 GitHub 核验到 2 个中文求职投递扩展，都免费：一个 MIT 开源；另一个是 PolyForm Noncommercial，源码公开但不允许商用，严格说不算开源许可。浏览器插件单品的成交和价格仍然未知。</p><h3>② MVP：JD 摘录板（扩展 + 油猴脚本）</h3><div class="tw"><table><thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead><tbody><tr><td>输入</td><td>你在招聘页上选中的文字 + 页面标题 + 链接（只在你右键、按 Alt+Shift+J 或点工具栏按钮时读取）</td></tr><tr><td>处理</td><td>拆出岗位、公司、城市、薪资（K / 千 / 万 / 年薪 / 日薪）、经验、学历、技能关键词；链接去掉 utm、spm 等追踪参数；同一岗位再摘录时更新不重复</td></tr><tr><td>输出</td><td>本机卡片：状态（待投 / 已投 / 笔试 / 面试 / Offer / 不合适）、备注、技能命中率；导出 Markdown、CSV（Excel 打开不乱码，防公式注入）、JSON 备份</td></tr><tr><td>界面</td><td>右键菜单一项；工具栏弹出页显示条数；摘录板页面：技能勾选、搜索、状态筛选、排序、卡片列表</td></tr><tr><td>数据保存</td><td>本地优先：chrome.storage.local / GM_setValue；不联网、不需要账号</td></tr><tr><td>安装说明</td><td>扩展：chrome://extensions → 开发者模式 → 加载已解压的扩展程序 → 选 ext 文件夹；油猴：在管理器里新建脚本，粘贴 jobclip.user.js</td></tr><tr><td>演示流程</td><td>打开岗位页 → 选中 JD → 右键「摘录到 JD 摘录板」→ 角标变 1 → 打开摘录板 → 勾选我的技能 → 看命中率 → 导出 CSV</td></tr><tr><td>明确不做</td><td>不抓整页、不自动投递、不自动发消息、不登录、不绕过付费墙、不上传任何数据</td></tr></tbody></table></div><h3>③ 定价阶梯（全部是假设）与发货、售后边界</h3><div class="tw"><table><thead><tr><th scope="col">档位</th><th scope="col">内容</th><th scope="col">价格（建议值）</th><th scope="col">依据</th></tr></thead><tbody><tr><td>免费版</td><td>扩展 + 油猴脚本源码（开源），摘录、技能命中、导出</td><td>0</td><td>竞品免费；用它换信任和咨询</td></tr><tr><td>买断版</td><td>设计岗技能词表包（UI / 交互 / HMI / 游戏 UI / 动效，可改）、飞书 / Notion 导入模板、安装图文教程、一年内词表更新</td><td>¥19–29（建议值）</td><td>参照小红书工具类中位 28 元（第三方榜单口径，推断）</td></tr><tr><td>定制版</td><td>按你的岗位方向定制词表和导出字段；按团队需要改界面文案</td><td>¥199 起（建议值）</td><td>闲鱼定制店的挂牌价不是客单价，没有可靠参照（推断）</td></tr></tbody></table></div><ul><li>自动发货：网盘链接或压缩包 + 安装文档；发货内容不含任何账号或密钥。</li><li>版本兼容：目标是 Chrome / Edge 近期版本；本次只在 Playwright 自带的 Chromium 160 里测过（t2 记录的 UA），Edge 没测；Firefox 只过了 web-ext lint，没有实际运行。</li><li>售后范围：7 天内文字答疑安装问题；词表错误免费修。</li><li>不代装：不远程操作买家电脑，不帮买家登录任何网站。</li><li>不承诺：招聘网站的条款变化、买家自己改代码后的问题。</li></ul><h3>④ 7 天最小验证</h3><div class="tw"><table><thead><tr><th scope="col">天</th><th scope="col">做什么</th><th scope="col">产出</th></tr></thead><tbody><tr><td>D1</td><td>你在自己的 Chrome 加载 ext/，在真实招聘页摘录 10 条</td><td>识别失败的样例（截图或文字）</td></tr><tr><td>D2</td><td>按失败样例补规则，t1 加对应测试</td><td>新版 core + 测试</td></tr><tr><td>D3</td><td>录 60 秒演示（按下面的分镜）</td><td>演示视频（你录或我写脚本）</td></tr><tr><td>D4</td><td>写闲鱼 / 小红书上架草稿和 FAQ</td><td>草稿（不发布）</td></tr><tr><td>D5</td><td>你确认后自己发布</td><td>上架链接（你本人操作）</td></tr><tr><td>D6–D7</td><td>观察咨询和下载；你继续自用</td><td>咨询记录、自用条数</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th scope="col">线</th><th scope="col">条件（建议值）</th></tr></thead><tbody><tr><td>成功线</td><td>7 天内咨询 ≥10 次，或买断 ≥3 单；并且你自己用它记录 ≥20 个岗位，觉得比表格省事</td></tr><tr><td>继续观察</td><td>咨询 3–9 次、买断 1–2 单：再跑 7 天，只改标题和演示</td></tr><tr><td>止损线</td><td>7 天 0 单且咨询 &lt;3 次：停止售卖，扩展留作自用和作品集</td></tr></tbody></table></div><h3>⑤ 上架标题、演示分镜、风险清单</h3><div class="tw"><table><thead><tr><th scope="col">#</th><th scope="col">标题草稿（不发布）</th></tr></thead><tbody><tr><td>1</td><td>设计岗求职 JD 摘录插件｜选中即存卡片，薪资技能自动拆，数据只在本机</td></tr><tr><td>2</td><td>HMI / UI 设计师投递记录小工具｜Chrome 扩展 + 油猴脚本，导出 CSV</td></tr><tr><td>3</td><td>求职表格不用手抄｜JD 存成卡片，算出你的技能命中率</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th scope="col">镜头</th><th scope="col">画面</th><th scope="col">时长（建议值）</th></tr></thead><tbody><tr><td>1</td><td>招聘页上拖选一段 JD</td><td>5 秒</td></tr><tr><td>2</td><td>右键「摘录到 JD 摘录板」，工具栏角标变成 1</td><td>5 秒</td></tr><tr><td>3</td><td>再摘 2 个岗位，角标变 3</td><td>8 秒</td></tr><tr><td>4</td><td>打开摘录板：三张卡片，薪资和经验已拆好</td><td>10 秒</td></tr><tr><td>5</td><td>勾选「Figma」「HMI」，卡片出现命中率，按命中排序</td><td>12 秒</td></tr><tr><td>6</td><td>改状态为「已投」，导出 CSV，用表格软件打开</td><td>12 秒</td></tr><tr><td>7</td><td>字幕：不联网、不抓整页、数据在你自己电脑上</td><td>8 秒</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th scope="col">风险</th><th scope="col">做法</th></tr></thead><tbody><tr><td>抓取或绕过网站限制</td><td>只读选区；没有 host 权限；不发请求；t2 验证没有用户操作时读不到页面</td></tr><tr><td>违反目标网站条款</td><td>不自动点击、不批量操作、不模拟登录；反例见 boss_batch_push</td></tr><tr><td>扩展商店规则</td><td>权限最小（4 项）；描述写清数据只在本机；上架前跑 web-ext lint</td></tr><tr><td>收集用户隐私</td><td>没有任何网络代码；导出文件由用户自己保存</td></tr><tr><td>违规自动化</td><td>不做自动投递、自动发消息；脚本只响应用户按键</td></tr><tr><td>平台对脚本类商品的审核</td><td>未知，需要你在闲鱼 / 小红书确认</td></tr><tr><td>商标</td><td>标题和截图不使用招聘网站的名称和标志（推断风险）</td></tr></tbody></table></div><h3>需要你本人确认或提供</h3><ul><li>在自己的 Chrome 加载 ext/，试 3 个真实招聘页；快捷键 Alt+Shift+J 在自动测试里受限，需要你手动按一次。</li><li>油猴版：在你的 Tampermonkey 或脚本猫里装一次 jobclip.user.js。</li><li>首发人群选「求职中的设计师」是否同意；技能词表要不要加你常见的关键词。</li><li>定价假设是否接受。</li><li>是否上架 Chrome 商店或油猴平台（受限，等你决定）；开发者账号由你注册。</li><li>闲鱼、小红书对脚本类商品的审核规则，需要你在平台确认。</li></ul><p>建议下一步：先做 D1，用真实招聘页摘录 10 条，把识别不对的地方发我。</p><div class="aiimgs"><figure><img id="cardsImg" alt="示意图：一叠岗位卡片（AI 生成）"><figcaption>示意图（AI 生成）：卡片</figcaption></figure><figure><img id="privacyImg" alt="示意图：数据锁在本机，不上云（AI 生成）"><figcaption>示意图（AI 生成）：数据留在本机</figcaption></figure></div></section>
-<section id="salary"><div class="sh"><span class="no">02</span><h2>这套能力在 HMI 求职里值多少（四档，推断）</h2></div><p class="lead">没有可核验的招聘数据，区间是推断，只用来排优先级；以招聘平台的实时岗位为准。</p><div class="tw"><table><thead><tr><th scope="col">档位</th><th scope="col">典型岗位</th><th scope="col">年薪区间（推断）</th><th scope="col">本方向能拿出的证据</th></tr></thead><tbody><tr><td>入门</td><td>UI / 交互设计师（会做小工具）</td><td>12–20 万</td><td>一个能装、能测的浏览器扩展 + 油猴脚本</td></tr><tr><td>中级</td><td>座舱 HMI 交互设计师</td><td>20–35 万</td><td>把「信息采集 → 结构化 → 导出」做成可用的工具，并说清隐私边界</td></tr><tr><td>资深</td><td>资深 HMI / 设计工具设计师</td><td>35–60 万</td><td>权限最小化、负样本测试、跨浏览器兼容的取舍</td></tr><tr><td>负责人</td><td>设计运营 / 设计工具负责人</td><td>60 万以上</td><td>把团队重复操作变成小工具，并控制合规风险</td></tr></tbody></table></div><p class="note">车机上同样有「用户只授权一次、只读必要数据」的问题（例如语音助手读取导航目的地）。本方向的 activeTab 设计可以作为面试时讲权限设计的例子（推断）。</p></section>
-<section id="github"><div class="sh"><span class="no">03</span><h2>20 个 GitHub 项目：谁能接进插件</h2></div><p class="lead">逐个核验最新 commit（2026-12-17 09:29:48 – 09:30:17，上海时间，cursor-github 读取）。评分：适配 40 / 协同 25 / 追踪恢复 25 / 维护许可 10；Stars 只在同分时排序。</p><img class="wide" src="media/scores.svg" alt="20 个项目的分项得分"><h3>Top 3 实测</h3><div class="tw"><table><thead><tr><th scope="col">项目</th><th scope="col">做了什么</th><th scope="col">结果</th><th scope="col">状态</th></tr></thead><tbody><tr><td>mozilla/web-ext</td><td>web-ext lint 检查 ext/</td><td>错误 0，警告 3（只剩已知的 2 类）；反向对照多报 4 类问题</td><td>实测通过</td></tr><tr><td>microsoft/playwright</td><td>加载真实 MV3 扩展和油猴脚本</td><td>t2 22/22，t3 13/13；快捷键一项受限</td><td>实测通过</td></tr><tr><td>mozilla/readability</td><td>对示例岗位页做整页正文提取（对照）</td><td>提取 142 字，含岗位职责，去掉侧栏；MVP 不用（会读选区外内容）</td><td>实测通过</td></tr></tbody></table></div><p class="small">另外 mixmark-io/turndown 也实测了：标题和列表能转成 Markdown，但 &lt;script&gt; 里的文字会原样留下（已复现）。</p><h3>首轮失败与修复</h3><div class="tw"><table><thead><tr><th scope="col">测试</th><th scope="col">首轮发现</th><th scope="col">原因</th><th scope="col">处理</th><th scope="col">类型</th></tr></thead><tbody><tr><td>t1 核心单测</td><td>31/32：整条摘录的技能命中率期望 50%，实际 33%</td><td>期望值手算错了：示例 JD 补了「座舱」后是 6 项技能，命中 2 项应为 33%；代码没错</td><td>改期望值，不改代码</td><td>手算错误</td></tr><tr><td>t4 web-ext lint</td><td>2 个错误：BACKGROUND_SERVICE_WORKER_NOFALLBACK、ADDON_ID_REQUIRED</td><td>manifest 只写了 Chrome 的 service_worker，Firefox 需要 background.scripts 备用和扩展 id</td><td>加 background.scripts 和 gecko id；后台脚本改成先判断 JobClip 是否已载入再 importScripts；改后 0 错误</td><td>兼容</td></tr><tr><td>t4 web-ext lint</td><td>改后多出 2 条「最低 Firefox 版本不支持某个键」警告</td><td>data_collection_permissions 需要较新的 Firefox（桌面和安卓要求不同）</td><td>strict_min_version 提到 142.0</td><td>兼容</td></tr><tr><td>t5 页面工具</td><td>在页面里只选标题再右键摘录，岗位 A 的公司、薪资、完整原文被冲掉，「命中」查不到卡片</td><td>upsert 用新摘录整条覆盖旧记录；公司名还会从页面标题第二段猜成招聘网站名</td><td>改为合并：新值非空才覆盖、技能取并集、原文保留较长的一份；从页面标题猜的公司不覆盖选区里识别的公司；t1 加 1 项测试</td><td>真实缺陷</td></tr><tr><td>t5 页面工具</td><td>axe 在摘录板里报 link-name（serious）1 处</td><td>导出时临时插入的下载链接没有文字</td><td>下载链接加文字并 hidden（扩展和油猴版都改）</td><td>可访问性</td></tr><tr><td>t5 页面工具</td><td>控制台 4 个 404：根目录的 board.css、board.js</td><td>模拟器给 srcdoc 加 &lt;base href=&quot;ext/&quot;&gt;，Chromium 预加载没按 base 解析，先按根目录请求</td><td>不用 base，把相对路径直接改写成 ext/ 开头</td><td>模拟器问题</td></tr></tbody></table></div><h3>最值得移植的一项机制</h3><p class="note">activeTab + scripting 代替 host 权限：扩展平时什么页面都读不到，只有用户右键、按快捷键或点按钮的那一刻，才能读当前标签页一次。t2 用反向对照验证了「没有用户操作时注入被拒」。车机应用的权限设计可以照搬这个思路：授权跟着用户动作走，不在安装时一次要齐。</p><h3>20 张项目卡</h3><div class="cards"><figure class="rcard"><img src="diagrams/repo-01.svg" alt="mozilla/web-ext：命令行跑 addons-linter：检查 manifest、权限、CSP 和不安全写法" loading="lazy"><figcaption><a href="https://github.com/mozilla/web-ext">mozilla/web-ext</a> · commit e4b1a62（2026-12-16）<br><b>证据</b>：t4：ext/ 0 错误、3 条已知警告；反向对照（加 &lt;all_urls&gt;、unsafe-eval、字符串 setTimeout）多报 4 类问题<br><b>试跑指令</b>：<code>npx web-ext lint --source-dir ext --no-config-discovery</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-02.svg" alt="microsoft/playwright：用 Chromium 持久化上下文加载未打包扩展，拿到 service worker 调用后台函数" loading="lazy"><figcaption><a href="https://github.com/microsoft/playwright">microsoft/playwright</a> · commit 49c7076（2026-12-17）<br><b>证据</b>：t2：真实 MV3 扩展 22 项检查；t3：油猴脚本 13 项；无手势注入被拒也在这里验证<br><b>试跑指令</b>：<code>npx playwright-core install chromium &amp;&amp; node trials/t2_ext.mjs</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-03.svg" alt="mozilla/readability：Firefox 阅读模式的正文提取：按段落密度打分，去掉导航和侧栏" loading="lazy"><figcaption><a href="https://github.com/mozilla/readability">mozilla/readability</a> · commit ab4027a（2026-07-09）<br><b>证据</b>：t4：示例岗位页提取 142 字，含「岗位职责」，去掉了「相似岗位」侧栏和顶部提示<br><b>试跑指令</b>：<code>node trials/t4_top3.mjs</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-04.svg" alt="mixmark-io/turndown：把 HTML 转成 Markdown，可配置标题和列表格式" loading="lazy"><figcaption><a href="https://github.com/mixmark-io/turndown">mixmark-io/turndown</a> · commit 207d76e（2026-12-07）<br><b>证据</b>：t4：岗位 A 转出「# HMI 交互设计师」「## 岗位职责」；但 &lt;script&gt; 里的文字会原样留下<br><b>试跑指令</b>：<code>node trials/t4_top3.mjs</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-05.svg" alt="GoogleChrome/chrome-extensions-samples：官方 MV3 示例：api-samples 下 38 个目录，其中 action、commands、contextMenus、scripting、storage 各有独立示例" loading="lazy"><figcaption><a href="https://github.com/GoogleChrome/chrome-extensions-samples">GoogleChrome/chrome-extensions-samples</a> · commit 3070426（2026-12-17）<br><b>证据</b>：api-samples 目录列表（getFileContents 读取）<br><b>试跑指令</b>：<code>git clone --depth 1 https://github.com/GoogleChrome/chrome-extensions-samples</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-06.svg" alt="obsidianmd/obsidian-clipper：网页剪藏成本地 Markdown 文件，支持模板和高亮" loading="lazy"><figcaption><a href="https://github.com/obsidianmd/obsidian-clipper">obsidianmd/obsidian-clipper</a> · commit 048e5ba（2026-11-30）<br><b>证据</b>：README：内容存成可离线读取的 Markdown 文件；三大浏览器商店都有<br><b>试跑指令</b>：<code>git clone --depth 1 https://github.com/obsidianmd/obsidian-clipper</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-07.svg" alt="wxt-dev/wxt：扩展开发框架：一份代码构建 Chrome / Firefox / Edge，带热更新" loading="lazy"><figcaption><a href="https://github.com/wxt-dev/wxt">wxt-dev/wxt</a> · commit 3c03be0（2026-12-16）<br><b>证据</b>：仓库描述与 README；2026-12 仍有提交<br><b>试跑指令</b>：<code>npx wxt@latest init</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-08.svg" alt="lisonge/vite-plugin-monkey：用 Vite 构建 .user.js，自动写入元数据块" loading="lazy"><figcaption><a href="https://github.com/lisonge/vite-plugin-monkey">lisonge/vite-plugin-monkey</a> · commit e6e1567（2026-09-15）<br><b>证据</b>：README：支持 Tampermonkey、Violentmonkey、ScriptCat 等<br><b>试跑指令</b>：<code>npm create monkey</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-09.svg" alt="violentmonkey/violentmonkey：开源用户脚本管理器，支持 GM_* API" loading="lazy"><figcaption><a href="https://github.com/violentmonkey/violentmonkey">violentmonkey/violentmonkey</a> · commit eeb0254（2026-12-17）<br><b>证据</b>：README 读取；t3 用 GM 垫片代替，没有装真实管理器<br><b>试跑指令</b>：<code>git clone --depth 1 https://github.com/violentmonkey/violentmonkey &amp;&amp; cd violentmonkey &amp;&amp; yarn &amp;&amp; yarn build</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-10.svg" alt="siyeongkkk-web/job-application-tracker-extension：打开岗位详情页点插件，自动抓取岗位、公司、JD 原文，进投递看板，导出 Excel" loading="lazy"><figcaption><a href="https://github.com/siyeongkkk-web/job-application-tracker-extension">siyeongkkk-web/job-application-tracker-extension</a> · commit 8d44372（2026-09-29）<br><b>证据</b>：README：可选配置 DeepSeek API Key 做 AI 识别；星露谷像素风界面<br><b>试跑指令</b>：<code>git clone --depth 1 https://github.com/siyeongkkk-web/job-application-tracker-extension</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-11.svg" alt="zoepan0109-coder/job-application-tracker-extension：针对 Boss直聘、猎聘、LinkedIn 和公司官网做岗位提取，CSV 对齐秋招进度表" loading="lazy"><figcaption><a href="https://github.com/zoepan0109-coder/job-application-tracker-extension">zoepan0109-coder/job-application-tracker-extension</a> · commit 274cfc0（2026-07-27）<br><b>证据</b>：README：仅在用户主动操作时显示确认表单；当前版本 0.5.0<br><b>试跑指令</b>：<code>git clone --depth 1 https://github.com/zoepan0109-coder/job-application-tracker-extension</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-12.svg" alt="scriptscat/scriptcat：国内团队维护的用户脚本管理器（脚本猫）" loading="lazy"><figcaption><a href="https://github.com/scriptscat/scriptcat">scriptscat/scriptcat</a> · commit 796a79c（2026-12-16）<br><b>证据</b>：仓库描述；2026-12 仍有提交<br><b>试跑指令</b>：<code>git clone --depth 1 https://github.com/scriptscat/scriptcat</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-13.svg" alt="greasyfork-org/greasyfork：用户脚本发布站的站点源码" loading="lazy"><figcaption><a href="https://github.com/greasyfork-org/greasyfork">greasyfork-org/greasyfork</a> · commit 3a1d398（2026-12-17）<br><b>证据</b>：仓库描述；README 抓取 404，规则需要到站点页面确认<br><b>试跑指令</b>：<code>git clone --depth 1 https://github.com/greasyfork-org/greasyfork</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-14.svg" alt="Tampermonkey/tampermonkey：最常用的用户脚本管理器" loading="lazy"><figcaption><a href="https://github.com/Tampermonkey/tampermonkey">Tampermonkey/tampermonkey</a> · commit cdfc253（2025-03-31）<br><b>证据</b>：README：仓库只有 2.9 以前的源码，新版本是专有许可<br><b>试跑指令</b>：<code>git clone --depth 1 https://github.com/Tampermonkey/tampermonkey</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-15.svg" alt="gildas-lormeau/SingleFile：把整页存成一个 HTML 文件" loading="lazy"><figcaption><a href="https://github.com/gildas-lormeau/SingleFile">gildas-lormeau/SingleFile</a> · commit e7de701（2026-12-17）<br><b>证据</b>：仓库描述；README 抓取 404<br><b>试跑指令</b>：<code>git clone --depth 1 https://github.com/gildas-lormeau/SingleFile</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-16.svg" alt="crxjs/chrome-extension-tools：Vite 插件：扩展开发热更新、零配置" loading="lazy"><figcaption><a href="https://github.com/crxjs/chrome-extension-tools">crxjs/chrome-extension-tools</a> · commit 27d902c（2026-12-04）<br><b>证据</b>：README 读取；GitHub API 和根目录 LICENSE 都没取到许可证<br><b>试跑指令</b>：<code>npm create crxjs@latest</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-17.svg" alt="quoid/userscripts：Safari 上的开源用户脚本管理器" loading="lazy"><figcaption><a href="https://github.com/quoid/userscripts">quoid/userscripts</a> · commit 8b743e3（2026-05-10）<br><b>证据</b>：仓库描述<br><b>试跑指令</b>：<code>git clone --depth 1 https://github.com/quoid/userscripts</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-18.svg" alt="fregante/Awesome-WebExtensions：扩展开发资源清单" loading="lazy"><figcaption><a href="https://github.com/fregante/Awesome-WebExtensions">fregante/Awesome-WebExtensions</a> · commit d3d4c33（2026-09-17）<br><b>证据</b>：仓库描述；README 抓取 404<br><b>试跑指令</b>：<code>git clone --depth 1 https://github.com/fregante/Awesome-WebExtensions</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-19.svg" alt="PlasmoHQ/plasmo：扩展开发框架（React 为主）" loading="lazy"><figcaption><a href="https://github.com/PlasmoHQ/plasmo">PlasmoHQ/plasmo</a> · commit 9369e28（2025-05-18）<br><b>证据</b>：仓库描述；最后提交 2025-05<br><b>试跑指令</b>：<code>npm create plasmo</code></figcaption></figure><figure class="rcard"><img src="diagrams/repo-20.svg" alt="yangfeng20/boss_batch_push：油猴脚本：批量投简历、自动发招呼语" loading="lazy"><figcaption><a href="https://github.com/yangfeng20/boss_batch_push">yangfeng20/boss_batch_push</a> · commit ca5ba96（2026-08-27）<br><b>证据</b>：README：站点新页面推出后，本项目未适配，作者让用户迁移到新项目<br><b>试跑指令</b>：<code>（不建议运行）</code></figcaption></figure></div><h3>没有纳入的候选</h3><div class="tw"><table><thead><tr><th scope="col">仓库</th><th scope="col">原因</th></tr></thead><tbody><tr><td>mozilla/webextension-polyfill</td><td>仓库已归档（archived）</td></tr><tr><td>darkreader/darkreader</td><td>和摘录、整理无关</td></tr><tr><td>raizer88/fai-impazzire-hr</td><td>自动在 LinkedIn 举报岗位，属于对第三方平台的自动化操作，不纳入</td></tr><tr><td>scrum-gang/jobhub-chrome</td><td>已归档，最后提交 2019-03</td></tr><tr><td>Jianxuan-Li/junt</td><td>没有许可证，2024-01 后无提交</td></tr></tbody></table></div></section>
-<section id="principles"><div class="sh"><span class="no">04</span><h2>第一性原理 7 问</h2></div><p class="lead">每一问先写结论，再写依据。</p><div class="tw"><table><thead><tr><th scope="col">问题</th><th scope="col">结论</th><th scope="col">依据 / 证据</th></tr></thead><tbody><tr><td>求职者买的是什么？</td><td>少抄一遍 JD 的时间，和投递时不漏信息</td><td>推断；你本人的投递流程可以验证</td></tr><tr><td>工具最怕什么？</td><td>读了不该读的东西</td><td>所以只读选区、没有 host 权限；t2 验证无手势时被拒</td></tr><tr><td>字段从哪来？</td><td>选中文字里的规律（薪资单位、年限、学历词）</td><td>t1 32 项：含 7 个负样本（年份、电话、倒挂区间）</td></tr><tr><td>为什么不做整页提取？</td><td>整页会读到推荐位、广告和其他岗位</td><td>t4：Readability 能去掉侧栏，但仍是读整页；MVP 不做</td></tr><tr><td>为什么免费开源？</td><td>同类免费工具已经存在</td><td>GitHub 核验到 2 个中文投递扩展</td></tr><tr><td>收费点在哪？</td><td>词表、模板、定制：这些需要懂设计岗</td><td>推断；邻近证据只有工具类中位 28 元</td></tr><tr><td>什么情况下不该做？</td><td>7 天没人咨询，你自己也不用</td><td>止损线见 ④</td></tr></tbody></table></div></section>
-<section id="scale"><div class="sh"><span class="no">06</span><h2>规模放大 100 倍：不改代码会先坏在哪</h2></div><p class="lead">设想从你一个人摘几十条变成几百个用户、每人上千条，只分析不改代码。</p><div class="tw"><table><thead><tr><th scope="col">环节</th><th scope="col">现在</th><th scope="col">放大 100 倍后</th><th scope="col">先坏的地方</th></tr></thead><tbody><tr><td>存储</td><td>整个列表存在一个 key 里</td><td>单人上千条、每条 4000 字</td><td>每次改状态都重写整个列表；要按条存或分页</td></tr><tr><td>摘录板渲染</td><td>每次全量 innerHTML</td><td>上千张卡片</td><td>滚动卡顿；要虚拟列表</td></tr><tr><td>识别规则</td><td>代码里写死词表</td><td>不同岗位方向</td><td>词表要做成可导入的配置（买断版的内容）</td></tr><tr><td>去重</td><td>链接 + 岗位名哈希</td><td>同一岗位多个渠道</td><td>跨站同岗位识别不了；要允许手动合并</td></tr><tr><td>售后</td><td>你一个人答疑</td><td>几百个买家</td><td>安装问题重复；FAQ 和演示视频要先做</td></tr></tbody></table></div><p>最先要补的是按条存储和词表配置。</p></section>
-<section id="risks"><div class="sh"><span class="no">07</span><h2>20 项风险：方向 20 × HMI 主线</h2></div><p class="lead">每一项写本方向的做法，以及在 HMI 主线工作里的对应。</p><div class="tw"><table><thead><tr><th scope="col">#</th><th scope="col">风险</th><th scope="col">本方向的做法</th><th scope="col">HMI 对应</th></tr></thead><tbody><tr><td>01</td><td>读取不该读的页面内容</td><td>只读选区；没有 host 权限；无手势时注入被拒（t2）</td><td>车机应用权限同理：只在用户触发时读取</td></tr><tr><td>02</td><td>自动化操作违反网站条款</td><td>不做批量投递、自动点击</td><td>座舱里的自动化同样要用户确认</td></tr><tr><td>03</td><td>站点改版导致失效</td><td>不依赖页面结构，只解析选中文字；写法变化靠 D2 补规则</td><td>HMI 也要应对上游数据格式变化</td></tr><tr><td>04</td><td>薪资识别错误</td><td>t1 覆盖 K / 千 / 万 / 年薪 / 日薪和负样本；年月未注明时标「按数值推断」</td><td>数值展示要写明来源和推断</td></tr><tr><td>05</td><td>技能词误判</td><td>英文词加边界；t1 负样本（community、queue）</td><td>语音识别的误唤醒同类</td></tr><tr><td>06</td><td>XSS：选区里带 HTML</td><td>全部转义；javascript: 链接不渲染（t2 反向对照）</td><td>车机网页容器同样要防注入</td></tr><tr><td>07</td><td>CSV 公式注入</td><td>以 = + - @ 开头的单元格加单引号（t1）</td><td>导出给他人的文件都要考虑</td></tr><tr><td>08</td><td>数据丢失</td><td>JSON 备份 / 导入；导入前校验格式（t2）</td><td>用户数据迁移和恢复</td></tr><tr><td>09</td><td>隐私承诺做不到</td><td>代码里没有网络调用；t2、t3 统计对外请求为 0</td><td>隐私说明要能被测试</td></tr><tr><td>10</td><td>商店审核被拒</td><td>权限最小；web-ext lint 0 错误；上架受限等你决定</td><td>车机应用上架同样有审核</td></tr><tr><td>11</td><td>Firefox 兼容</td><td>加 background.scripts 和 gecko id 后 lint 通过；未实际运行</td><td>多平台适配要分开验证</td></tr><tr><td>12</td><td>油猴管理器差异</td><td>只用 3 个最常见的 GM API；真实管理器安装受限</td><td>不同车机系统的 API 差异</td></tr><tr><td>13</td><td>快捷键冲突</td><td>Alt+Shift+J 可在 chrome://extensions/shortcuts 改；自动测试受限</td><td>方控按键映射要可配置</td></tr><tr><td>14</td><td>竞品免费</td><td>代码也开源；收费点放在词表、模板、定制</td><td>HMI 组件库同样要找差异点</td></tr><tr><td>15</td><td>版权和商标</td><td>示例页面全部虚构；标题不用招聘网站名称</td><td>车企品牌和 IP 不能乱用</td></tr><tr><td>16</td><td>长文本性能</td><td>选区截断到 4000 字并标记</td><td>车机上长列表也要限制</td></tr><tr><td>17</td><td>售后时间失控</td><td>售后范围写死：7 天文字答疑，不代装</td><td>项目边界要写清</td></tr><tr><td>18</td><td>挤占求职时间</td><td>工具本身就是你的求职工具；止损线写死</td><td>副业不能影响主线</td></tr><tr><td>19</td><td>数据口径误读</td><td>闲鱼全店累计、小红书第三方榜单都写明口径</td><td>调研数据要标来源</td></tr><tr><td>20</td><td>推断写成事实</td><td>价格标建议值，判断标推断；5 轮迭代专门查这个</td><td>评审材料同样要区分事实和推断</td></tr></tbody></table></div></section>
-<section id="models"><div class="sh"><span class="no">08</span><h2>20 个思维模型核对</h2></div><p class="lead">逐项对照网站内容；另补 6 个。</p><div class="tw"><table><thead><tr><th scope="col">#</th><th scope="col">模型</th><th scope="col">在方向 20 的落点</th><th scope="col">在哪里看</th></tr></thead><tbody><tr><td>01</td><td>第一性原理</td><td>拆成：选中 → 解析 → 存本机 → 导出</td><td>04 七问</td></tr><tr><td>02</td><td>最小权限</td><td>4 项权限，没有 host 权限</td><td>t2 第 2、5 项</td></tr><tr><td>03</td><td>负样本先行</td><td>t1 有 7 个负样本，t2、t3 各有反向对照</td><td>10 验证</td></tr><tr><td>04</td><td>奥卡姆剃刀</td><td>不引入构建框架，源码可直接审查</td><td>03 wxt / crxjs 卡片</td></tr><tr><td>05</td><td>机会成本</td><td>首发人群选你自己，开发和求职同步</td><td>① 表</td></tr><tr><td>06</td><td>竞品基线</td><td>先承认免费的同类工具已存在</td><td>① 已知证据</td></tr><tr><td>07</td><td>差异化</td><td>技能命中 + 不联网</td><td>② MVP</td></tr><tr><td>08</td><td>锚定效应</td><td>买断价参照工具类中位 28 元</td><td>③ 定价</td></tr><tr><td>09</td><td>止损线</td><td>7 天 0 单且咨询 &lt;3 次就停</td><td>④</td></tr><tr><td>10</td><td>可证伪</td><td>成功线和止损线都是可数的</td><td>④</td></tr><tr><td>11</td><td>反脆弱</td><td>不依赖站点结构；文字写法变化靠补规则和测试</td><td>07 风险</td></tr><tr><td>12</td><td>防御性设计</td><td>转义、公式注入防护、导入校验</td><td>t1 / t2</td></tr><tr><td>13</td><td>单一事实来源</td><td>扩展、油猴、模拟器、测试共用一份 core</td><td>05 模拟器</td></tr><tr><td>14</td><td>吃自己的狗粮</td><td>你本人用它做 HMI 求职</td><td>④ D1</td></tr><tr><td>15</td><td>帕累托</td><td>先做薪资、经验、技能三个最常看的字段</td><td>② MVP</td></tr><tr><td>16</td><td>二阶效应</td><td>整页提取更省事，但会读到选区外内容</td><td>t4 Readability</td></tr><tr><td>17</td><td>逆向思维</td><td>先列不做的事</td><td>② 明确不做</td></tr><tr><td>18</td><td>可逆决策</td><td>上架受限，等你决定；代码随时可改</td><td>⑤</td></tr><tr><td>19</td><td>证据分级</td><td>已知证据 / 推断分开写</td><td>全文</td></tr><tr><td>20</td><td>规模化思维</td><td>100 倍时先坏存储和渲染</td><td>06</td></tr></tbody></table></div><h3>补充模型</h3><ul><li><b>授权时刻</b>：activeTab 把「用户操作」变成授权边界，这比事后解释隐私更可信</li><li><b>同源核心</b>：一个 core 文件跑在 service worker、油猴沙箱、网页和 Node 里，测试只写一遍</li><li><b>首轮失败记录</b>：保留第一次失败的原因（期望值手算错、Firefox 兼容），比只给通过结果可信</li><li><b>口径声明</b>：每个数字写清是全店累计、第三方榜单还是本机测试</li><li><b>工具即作品集</b>：求职工具本身展示了权限设计和测试能力</li><li><b>可测的承诺</b>：「不联网」写成测试项：对外请求数为 0</li></ul></section>
-<section id="rounds"><div class="sh"><span class="no">09</span><h2>去 AI 味：5 轮迭代记录</h2></div><p class="lead">每轮写发现、改动和检查结果。原始记录见 iterations/ROUND_LOG.md。</p><ol class="rounds"><li><b>R1 · 套话和口头禅</b><p>发现：套话词扫描命中 [&#x27;而不是&#x27;]（「最值得移植的机制」一段用了「而不是」）；「直接」出现 3 次，其中按钮文案「不经用户操作直接读取」和 playwright 卡片的「直接调用」不带信息。</p><p>改动：「而不是」句改成正面写法；删掉两处「直接」；模拟器提示补上按钮编号「①」，和按钮文字对应。</p><p class="small">检查：数页面文本（去掉本节和脚本） → 套话词 1 → 0；「直接」3 → 2</p></li><li><b>R2 · 事实对账</b><p>发现：页面 7 处把两个竞品都叫「免费开源」，但 zoepan0109-coder 的仓库是 PolyForm Noncommercial：源码公开、禁止商用，不属于开源许可。另外 ③ 写「只在 Chromium 160 测过」，这个版本号是从安装日志抄的，t2 并没有记录。</p><p>改动：竞品统一改成「免费、源码公开」，并写清一个 MIT、一个非商用许可；t2 增加记录浏览器 UA：显示 HeadlessChrome/160（UA 只给主版本号），和安装日志一致；③ 改写为「Chromium 160（t2 记录的 UA）」。</p><p class="small">检查：grep「免费开源」；t2 summary.ua → 「免费开源」7 → 1（第 1 轮改完漏了导语里的 1 处，补改；剩下的 1 处是七问里「为什么免费开源？」，说的是本插件自己的 MIT 代码）；t2 UA 主版本 160</p></li><li><b>R3 · 说的和画的对不上</b><p>发现：验证表把 axe 结果原样打成 JSON（{&quot;critical&quot;: 0, …}），读者要自己解析；项目卡右下角的锯齿装饰压在「维护许可」进度条上（截图核对）。</p><p>改动：验证表改成一句话：主页面和摘录板的 critical / serious 合计数；装饰线挪到文字和进度条之间的空白处。</p><p class="small">检查：grep 页面里的 &quot;critical&quot;: ；重新截图 → 页面 JSON 片段 0 处；截图见 screenshots/04-cards.png</p></li><li><b>R4 · 说大话检查</b><p>发现：「站点改版不会失效」「改版不影响」共 2 处：只读选区确实不依赖页面结构，但招聘网站把「25-40K·15薪」换成别的写法时，薪资照样识别不出；③ 的兼容说明把没测过的 Edge 写在了支持范围里。</p><p>改动：改成「页面改版不影响读取，写法变化仍可能识别不出」；兼容说明改成「目标 Chrome / Edge，实测只有 Playwright Chromium，Edge 没测」。</p><p class="small">检查：数页面里的「改版不会失效 / 改版不影响」 → 2 → 1（剩下的是改写后的句子「页面改版不影响读取；但薪资、年限的写法变了仍可能识别不出」）</p></li><li><b>R5 · 按求职者的眼光读卡片</b><p>发现：岗位 A 的卡片列了 10 个技能，其中「视觉设计」「动效」「座舱」来自职责里的「与视觉、动效和研发协作」「智能座舱 HMI」，并不是任职要求；结果你勾了 Figma 和 HMI 只显示命中 20%，低估了匹配度。</p><p>改动：技能只从「标题 + 任职要求」段里找，没有要求段时才用全文；卡片上写明「技能来自：标题 + 任职要求 / 全文」。期望值先手算（A：7 项，命中 2/7 = 29%），再改 t1、t2、t3、t5。</p><p class="small">检查：t1 加 2 项（含 1 个负样本）；t2 / t3 / t5 的 A 命中率改为 29% → t1 35/35（负样本 8）；t2 22/22；t3 13/13；t5 21/21；岗位 A 技能 10 → 7 项，命中 20% → 29%</p></li></ol></section>
-<section id="verify"><div class="sh"><span class="no">10</span><h2>验证</h2></div><p class="lead">所有测试脚本和结果 JSON 都在仓库 trials/ 里，可以重跑。</p><img class="wide" src="media/tests.svg" alt="各组测试通过数"><div class="tw"><table><thead><tr><th scope="col">检查</th><th scope="col">结果</th><th scope="col">原始记录</th></tr></thead><tbody><tr><td>t1 核心逻辑（Node）</td><td>35/35，其中负样本 8 个</td><td>trials/t1_out.json</td></tr><tr><td>t2 真实 MV3 扩展（Playwright Chromium）</td><td>22/22；快捷键：受限</td><td>trials/t2_out.json</td></tr><tr><td>t3 油猴脚本（GM 垫片）</td><td>13/13；真实管理器安装：受限</td><td>trials/t3_out.json</td></tr><tr><td>t4 Top 3 + turndown</td><td>web-ext 错误 0；Readability 142 字；turndown 结构保留</td><td>trials/t4_out.json</td></tr><tr><td>t5 页面工具（浏览器）</td><td>21/21；axe 主页面和摘录板 critical / serious 均为 0</td><td>trials/t5_out.json</td></tr><tr><td>Chrome 商店 / 油猴平台上架</td><td>受限，等你决定</td><td>—</td></tr><tr><td>你本人的 Chrome 里手动安装</td><td>受限，等你验证</td><td>—</td></tr></tbody></table></div><h3>口径与限制</h3><ul>
-<li>「实测通过」指在本机 Playwright 自带的 Chromium 里跑过；没有在你的 Chrome、Edge、Firefox 里装过。</li>
-<li>Firefox 只过了 web-ext lint，没有实际运行。</li>
-<li>模拟器只实现了扩展用到的那部分 chrome.* API，不能代替真实浏览器。</li>
-<li>闲鱼、小红书数据都是你提供的截图和第三方榜单口径，本次没有打开或抓取小红书。</li>
-<li>价格是建议值，人群付费意愿和年薪是推断。</li>
-<li>GitHub 核验时间：2026-12-17 09:29:48 – 09:30:17（上海时间）。</li></ul></section>
+<a class="skip-link" href="#main">跳到正文</a>
+<div class="ambient" aria-hidden="true"><i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i></div>
+<div class="progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+
+<header class="mobile-header">
+  <a class="brand brand-sm" href="#overview">
+    <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="24" rx="5" fill="currentColor"/><path d="M11 12.5h10M11 17h7" stroke="#050506" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="23" r="2" fill="#050506"/></svg></span>
+    <span><strong>JD 摘录板</strong><small>SIDEBIZ · 20</small></span>
+  </a>
+  <button type="button" class="icon-btn" id="navToggle" aria-label="打开章节导航" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+</header>
+<div class="nav-scrim" id="navScrim" hidden></div>
+
+<aside class="sidebar" id="sidebar" aria-label="章节导航">
+  <a class="brand" href="#overview">
+    <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="24" rx="5" fill="currentColor"/><path d="M11 12.5h10M11 17h7" stroke="#050506" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="23" r="2" fill="#050506"/></svg></span>
+    <span><strong>JD 摘录板</strong><small>SIDEBIZ · 20</small></span>
+  </a>
+  <nav class="chapters" aria-label="页面章节">
+    <a class="chapter is-active" href="#overview" data-chapter="overview" aria-current="location">
+      <span class="chapter-thumb thumb-overview" aria-hidden="true"><i class="to-dot"></i><i class="to-line l1"></i><i class="to-line l2 sel"></i><i class="to-card"><b></b><b></b></i></span>
+      <span class="chapter-label">总览 <em>Overview</em></span>
+    </a>
+    <a class="chapter" href="#tool" data-chapter="tool">
+      <span class="chapter-thumb thumb-demo" aria-hidden="true"><i class="td-page"><b></b><b></b><b></b></i><i class="td-card"><b></b><b></b></i></span>
+      <span class="chapter-label">在线演示 <em>Live demo</em></span>
+    </a>
+    <a class="chapter" href="#flow" data-chapter="flow">
+      <span class="chapter-thumb thumb-flow" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tf-line"></span></span>
+      <span class="chapter-label">工作流 <em>How it works</em></span>
+    </a>
+    <a class="chapter" href="#github" data-chapter="github">
+      <span class="chapter-thumb thumb-github" aria-hidden="true"><i style="--h:38%"></i><i style="--h:58%"></i><i style="--h:76%"></i><i style="--h:96%"></i><b>20</b></span>
+      <span class="chapter-label">GitHub 20 <em>Repos</em></span>
+    </a>
+    <a class="chapter" href="#global" data-chapter="global">
+      <span class="chapter-thumb thumb-global" aria-hidden="true"><i class="tg-x"></i><i class="tg-y"></i><i class="tg-dot d1"></i><i class="tg-dot d2"></i><i class="tg-dot d3"></i></span>
+      <span class="chapter-label">全球坐标 <em>Global</em></span>
+    </a>
+    <a class="chapter" href="#verify" data-chapter="verify">
+      <span class="chapter-thumb thumb-verify" aria-hidden="true"><i class="tv-ring r1"><b>35</b></i><i class="tv-ring r2"><b>22</b></i><i class="tv-ring r3"><b>21</b></i></span>
+      <span class="chapter-label">验证 <em>Evidence</em></span>
+    </a>
+    <a class="chapter" href="#strategy" data-chapter="strategy">
+      <span class="chapter-thumb thumb-strategy" aria-hidden="true"><i class="ts-line"></i><i class="ts-dot n1"></i><i class="ts-dot n2"></i><i class="ts-dot n3"></i><i class="ts-dot n4"></i><i class="ts-dot n5"></i><b>7d</b></span>
+      <span class="chapter-label">策略与边界 <em>Decisions</em></span>
+    </a>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="side-status"><i></i>本地可用 · 未上架</div>
+    <a class="side-link" href="https://github.com/wulinjun007/sidebiz-20-job-clip-extension" target="_blank" rel="noopener noreferrer">GitHub 源码 <span aria-hidden="true">↗</span></a>
+    <p class="tiny">v0.1.0 · 核验 2026-12-17</p>
+  </div>
+</aside>
+
+<div class="main-shell">
+<main id="main">
+  <div class="topbar">
+    <div class="crumb" aria-live="polite"><span id="crumbNo">01</span><span class="crumb-slash">/</span><span id="crumbName">总览</span></div>
+    <div class="top-actions">
+      <a class="btn btn-ghost btn-sm hide-sm" href="#tool">在线试用</a>
+      <a class="btn btn-ghost btn-sm hide-sm" href="#downloads">下载</a>
+      <a class="btn btn-white btn-sm" href="https://github.com/wulinjun007/sidebiz-20-job-clip-extension" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+
+  <!-- 01 · OVERVIEW -->
+  <section class="chapter-section hero" id="overview" data-section="overview" data-no="01" data-title="总览">
+    <div class="hero-copy">
+      <p class="eyebrow" data-reveal><span class="eyebrow-dot"></span>SIDEBIZ 20 · CHROME EXTENSION + USERSCRIPT</p>
+      <h1 data-reveal style="--d:60ms">把 JD，<br><span class="grad">摘成卡片。</span></h1>
+      <p class="lede" data-reveal style="--d:120ms">在招聘页选中岗位文字，右键或按 <kbd>Alt</kbd><kbd>Shift</kbd><kbd>J</kbd>。岗位、公司、薪资、经验、技能自动拆开，保存在你自己的浏览器里。</p>
+      <div class="cta-row" data-reveal style="--d:180ms">
+        <a class="btn btn-white btn-lg" href="#tool">打开在线演示 <span class="btn-arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost btn-lg" href="#github">看 20 个 GitHub 项目</a>
+      </div>
+      <ul class="micro-proof" data-reveal style="--d:240ms" aria-label="项目要点">
+        <li>MIT 开源</li>
+        <li>Chrome MV3 + 油猴</li>
+        <li>4 项权限 · 无站点权限</li>
+        <li>0 对外网络请求</li>
+      </ul>
+    </div>
+
+    <div class="hero-bento" data-reveal style="--d:160ms">
+      <article class="tile hero-product" id="heroProduct" data-spotlight aria-label="产品界面示意：从招聘页选中文字，右键摘录成岗位卡片">
+        <div class="mock-stage">
+          <div class="mock-glow" aria-hidden="true"></div>
+          <div class="mock-window">
+            <div class="mw-bar">
+              <span class="mw-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="mw-tab is-active">HMI 交互设计师</span>
+              <span class="mw-tab mw-tab-muted">岗位详情</span>
+              <span class="mw-ext" aria-hidden="true">JD<b>1</b></span>
+            </div>
+            <div class="mw-url">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              <span class="mw-url-text">jobs.example/role/hmi-designer</span>
+              <span class="mw-clean">追踪参数已去掉</span>
+            </div>
+            <div class="mw-page">
+              <div class="mw-job">
+                <p class="mw-kicker">虚构示例 · 上海 · 3–5 年 · 本科</p>
+                <p class="mw-job-title">HMI 交互设计师</p>
+                <p class="mw-company">示例智行科技有限公司</p>
+                <p class="mw-salary">25–40K · 15薪</p>
+                <div class="mw-sketch" aria-hidden="true">
+                  <i style="width:96%"></i><i style="width:88%"></i><i style="width:92%"></i><i style="width:64%"></i>
+                </div>
+                <div class="mw-selection" aria-hidden="true">
+                  <span>熟练使用 Figma、ProtoPie；了解 Kanzi 或 Unity；有车载项目经验优先。</span>
+                </div>
+              </div>
+              <aside class="mw-side">
+                <p class="mw-side-title">相似岗位</p>
+                <div><span>车机视觉设计师</span><b>30–45K</b></div>
+                <div><span>游戏 UI 设计师</span><b>15–25K</b></div>
+                <div><span>动效设计师</span><b>18–30K</b></div>
+              </aside>
+            </div>
+            <div class="mock-ctx" aria-hidden="true">
+              <span class="ctx-icon">JD</span>
+              <span>摘录到 JD 摘录板</span>
+              <kbd>⌥⇧J</kbd>
+            </div>
+            <div class="mock-float-card" aria-hidden="true">
+              <div class="mfc-head"><span class="mfc-badge">已摘录</span><span class="mfc-ratio">命中 29%</span></div>
+              <strong>HMI 交互设计师</strong>
+              <p class="mfc-sub">示例智行科技有限公司 · 上海</p>
+              <div class="mfc-grid">
+                <span><i>薪资</i><b>25–40k/月</b></span>
+                <span><i>经验</i><b>3–5 年</b></span>
+                <span><i>学历</i><b>本科</b></span>
+              </div>
+              <div class="mfc-skills">
+                <span class="hit">Figma</span><span class="hit">HMI</span><span>ProtoPie</span><span>Kanzi</span><span>Unity</span><span>车载</span>
+              </div>
+              <div class="mfc-foot"><span>技能来自：标题 + 任职要求</span><span>只在本机</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tile-caption">
+          <div>
+            <span class="tag tag-mint">界面示意</span>
+            <h2>选中，右键，卡片就绪。</h2>
+          </div>
+          <p>示例岗位与公司均为虚构。提取逻辑与扩展共用同一份 core。</p>
+        </div>
+        <button type="button" class="replay-btn" id="heroReplay" aria-label="重播摘录动效">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          重播
+        </button>
+      </article>
+
+      <div class="hero-stats">
+        <article class="tile stat-tile" data-spotlight data-reveal style="--d:220ms">
+          <div class="stat-head"><span>权限</span><span class="tag tag-mint">最小化</span></div>
+          <div class="stat-num"><span data-count="4">4</span><small>项</small></div>
+          <p>storage · contextMenus · activeTab · scripting</p>
+          <div class="perm-chips"><span>0 项站点权限</span><span>无 &lt;all_urls&gt;</span></div>
+        </article>
+        <article class="tile stat-tile" data-spotlight data-reveal style="--d:280ms">
+          <div class="stat-head"><span>对外网络请求</span><span class="tag tag-blue">可测</span></div>
+          <div class="stat-num"><span data-count="0">0</span><small>次</small></div>
+          <div class="flatline" aria-hidden="true"><svg viewBox="0 0 240 44" preserveAspectRatio="none"><path d="M0 30 H60 L70 30 L76 18 L82 36 L88 30 H150 L158 24 L164 30 H240" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <p>t2 / t3 / t5 统计：没有 fetch、XHR、WebSocket、sendBeacon。</p>
+        </article>
+        <article class="tile stat-tile stat-wide" data-spotlight data-reveal style="--d:340ms">
+          <div class="stat-head"><span>自动检查</span><span class="tag tag-mint">本机实测</span></div>
+          <div class="split-stat">
+            <div><b data-count="91">91</b><span>项通过</span><small>t1 35 + t2 22 + t3 13 + t5 21</small></div>
+            <div><b data-count="35">35</b><span>条核心单测</span><small>含 8 个负样本</small></div>
+            <div><b data-count="8">8</b><span>个负样本</span><small>年份、电话、倒挂区间不计入薪资</small></div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="hero-jump" data-reveal style="--d:320ms">
+      <span class="hero-jump-label">接着看</span>
+      <a href="#tool"><b>01</b> 在线试一次摘录 <span aria-hidden="true">→</span></a>
+      <a href="#github"><b>02</b> 20 个仓库的取舍 <span aria-hidden="true">→</span></a>
+      <a href="#verify"><b>03</b> 测试与受限项 <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <!-- 02 · LIVE DEMO -->
+  <section class="chapter-section" id="tool" data-section="tool" data-no="02" data-title="在线演示">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">02 · LIVE DEMO</p>
+      <h2>跑的是扩展原文件。</h2>
+      <p class="section-sub">左边是虚构招聘页，右边是 <code>ext/board.html</code>。后台逻辑载入 <code>ext/background.js</code>，<code>chrome.*</code> API 由 <code>sim/mock-chrome.js</code> 模拟。<code>activeTab</code> 按真实规则执行：没有用户操作，读不到页面。</p>
+    </header>
+
+    <div class="demo-shell tile" data-reveal>
+      <div class="demo-top">
+        <div class="demo-steps" aria-label="演示步骤">
+          <span class="step-chip"><i>1</i> 选中整段 JD</span>
+          <span class="step-chip"><i>2</i> 右键摘录</span>
+          <span class="step-chip"><i>3</i> 查看摘录板</span>
+        </div>
+        <div class="live-pill" id="simLive"><span class="pulse"></span><span id="simState">模拟器加载中</span></div>
+      </div>
+
+      <div class="sim">
+        <div class="sim-grid">
+          <div class="browser-wrap">
+            <div class="browser" id="browser">
+              <div class="cbar">
+                <div id="tabs" role="tablist" aria-label="示例招聘页"></div>
+                <div class="addr"><span class="lock" aria-hidden="true">◎</span><span id="addr"></span><span class="exticon" title="JD 摘录板（扩展图标）">JD<span id="badge" hidden></span></span></div>
+              </div>
+              <iframe id="jobFrame" title="虚构招聘页"></iframe>
+              <div id="ctxMenu" role="menu" hidden><button type="button" role="menuitem">摘录到 JD 摘录板</button></div>
+            </div>
+            <p class="sim-hint">也可以在页面里自己拖选文字，再点右键。模拟器数据只存在当前浏览器的 localStorage；真实扩展用 <code>chrome.storage.local</code>。</p>
+            <div class="simctl" role="group" aria-label="模拟器操作">
+              <button type="button" id="selAll" class="btn btn-primary">① 选中整段 JD</button>
+              <button type="button" id="btnMenu" class="btn btn-mint">② 右键 → 摘录到 JD 摘录板</button>
+              <button type="button" id="btnCmd" class="btn">或 按 Alt+Shift+J</button>
+              <button type="button" id="btnNoGesture" class="btn btn-danger">反向对照：不经用户操作去读取</button>
+              <button type="button" id="btnReset" class="btn">清空数据</button>
+              <button type="button" id="btnRaw" class="btn" aria-expanded="false">查看存储 JSON</button>
+            </div>
+          </div>
+
+          <aside class="sim-side" aria-label="chrome API 调用记录">
+            <div class="sim-side-head"><span>chrome API 调用记录</span><span class="mono">live</span></div>
+            <ol id="apiLog" aria-live="off"></ol>
+            <pre id="raw" hidden></pre>
+          </aside>
+        </div>
+
+        <div id="boardWrap" class="board-wrap">
+          <div class="board-head">
+            <div><span class="board-dot"></span><b>摘录板</b><code>ext/board.html</code></div>
+            <span class="board-note">勾选 Figma、HMI → 岗位 A 命中 29%</span>
+          </div>
+          <iframe id="boardFrame" title="扩展摘录板 ext/board.html"></iframe>
+        </div>
+        <div id="simToast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="demo-facts" data-reveal>
+      <article class="mini-fact tile"><span class="mini-no">A</span><div><b>真规则</b><p>无用户手势时 <code>activeTab</code> 不授权，注入被拒，角标显示 <code>!</code>。</p></div></article>
+      <article class="mini-fact tile"><span class="mini-no">B</span><div><b>同源核心</b><p>扩展、油猴、模拟器、node 测试共用 <code>lib/jobclip-core.js</code>。</p></div></article>
+      <article class="mini-fact tile"><span class="mini-no">C</span><div><b>两种形态</b><p>扩展为主；油猴脚本给不想安装扩展的人，脚本只申请 3 个 GM API。</p></div></article>
+    </div>
+
+    <div class="install-grid" id="downloads">
+      <article class="tile download-tile" data-reveal>
+        <p class="tile-kicker">下载 · 本地加载</p>
+        <h3>拿到源码，两条路装上</h3>
+        <p class="dl">
+          <a class="chip-link" href="ext/manifest.json" download>manifest.json <span>清单</span></a>
+          <a class="chip-link" href="ext/background.js" download>background.js <span>后台</span></a>
+          <a class="chip-link" href="ext/lib/jobclip-core.js" download>jobclip-core.js <span>核心</span></a>
+          <a class="chip-link" href="ext/board.html" download>board.html <span>摘录板</span></a>
+          <a class="chip-link" href="ext/board.js" download>board.js</a>
+          <a class="chip-link" href="ext/board.css" download>board.css</a>
+          <a class="chip-link" href="ext/popup.html" download>popup.html <span>弹出页</span></a>
+          <a class="chip-link" href="ext/popup.js" download>popup.js</a>
+          <a class="chip-link" href="userscript/jobclip.user.js" download>jobclip.user.js <span>油猴</span></a>
+          <a class="chip-link chip-link-zip" href="https://github.com/wulinjun007/sidebiz-20-job-clip-extension/archive/refs/heads/main.zip">下载整个仓库 ZIP <span>↗</span></a>
+        </p>
+        <p class="fineprint">示例页与公司均为虚构。上架 Chrome 商店或油猴平台：未做，等本人决定。</p>
+      </article>
+      <article class="tile install-tile" data-reveal>
+        <p class="tile-kicker">安装 · 两条路</p>
+        <div class="install-step">
+          <span class="install-no">01</span>
+          <div><b>Chrome 扩展</b><p>打开 <code>chrome://extensions</code> → 开启开发者模式 → 加载已解压的扩展程序 → 选 <code>ext</code> 文件夹。</p></div>
+        </div>
+        <div class="install-step">
+          <span class="install-no">02</span>
+          <div><b>油猴脚本</b><p>在 Tampermonkey / 脚本猫里新建脚本 → 粘贴 <code>userscript/jobclip.user.js</code> → 保存。</p></div>
+        </div>
+        <div class="install-note"><span class="tag tag-orange">待本人验证</span><p>快捷键 <code>Alt+Shift+J</code> 在无头测试里受限，需在真实 Chrome 手动按一次。</p></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 03 · FLOW -->
+  <section class="chapter-section" id="flow" data-section="flow" data-no="03" data-title="工作流">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">03 · HOW IT WORKS</p>
+      <h2>四步，一条本地链路。</h2>
+      <p class="section-sub">从选区到卡片，不离开浏览器。识别靠选中文字里的写法规律：薪资单位、年限、学历词与技能关键词。</p>
+    </header>
+
+    <div class="flow-steps">
+      <article class="tile flow-step" data-reveal data-spotlight>
+        <span class="flow-no">01</span>
+        <div class="flow-visual fv-select" aria-hidden="true">
+          <div class="fv-doc"><i style="width:70%"></i><i style="width:92%" class="is-sel"></i><i style="width:84%" class="is-sel"></i><i style="width:56%"></i></div>
+          <span class="fv-badge">≤ 4000 字</span>
+        </div>
+        <h3>选中</h3>
+        <p>只读你拖选的文字，不抓整页。页面改版不影响读取；写法变了仍可能识别不出，靠 D2 补规则。</p>
+      </article>
+      <article class="tile flow-step" data-reveal data-spotlight style="--d:60ms">
+        <span class="flow-no">02</span>
+        <div class="flow-visual fv-parse" aria-hidden="true">
+          <span class="fp-row"><i>25–40K·15薪</i><b>→</b><em>25–40k/月 × 15薪</em></span>
+          <span class="fp-row"><i>30–50万/年</i><b>→</b><em>25–41.7k/月</em></span>
+          <span class="fp-row"><i>200–300元/天</i><b>→</b><em>实习日薪</em></span>
+        </div>
+        <h3>拆字段</h3>
+        <p>岗位、公司、城市、薪资、经验、学历、技能。链接去掉 <code>utm</code>、<code>spm</code> 等追踪参数。</p>
+      </article>
+      <article class="tile flow-step" data-reveal data-spotlight style="--d:120ms">
+        <span class="flow-no">03</span>
+        <div class="flow-visual fv-card" aria-hidden="true">
+          <div class="fc-item"><span class="fc-dot"></span><div><b>HMI 交互设计师</b><i>上海 · 25–40k/月 × 15薪</i></div><em>29%</em></div>
+          <div class="fc-item"><span class="fc-dot"></span><div><b>游戏 UI 动效设计师</b><i>成都 · 15–25k/月</i></div><em>24%</em></div>
+          <div class="fc-item"><span class="fc-dot"></span><div><b>视觉设计实习生</b><i>深圳 · 200–300 元/天</i></div><em>18%</em></div>
+        </div>
+        <h3>存卡片</h3>
+        <p>同一岗位再次摘录会合并：新值非空才覆盖，技能取并集，状态和备注保留；技能只从标题和任职要求段找。</p>
+      </article>
+      <article class="tile flow-step" data-reveal data-spotlight style="--d:180ms">
+        <span class="flow-no">04</span>
+        <div class="flow-visual fv-export" aria-hidden="true">
+          <span class="fx-file"><b>CSV</b><i>BOM · 防公式注入</i></span>
+          <span class="fx-file"><b>MD</b><i>保留标题与列表</i></span>
+          <span class="fx-file"><b>JSON</b><i>备份 / 导入校验</i></span>
+        </div>
+        <h3>导出</h3>
+        <p>导出 Markdown、CSV 或 JSON 备份。数据只在 <code>chrome.storage.local</code> / <code>GM_setValue</code>，不需要账号和服务器。</p>
+      </article>
+    </div>
+
+    <div class="privacy-grid">
+      <article class="tile perm-tile" data-reveal data-spotlight>
+        <p class="tile-kicker">权限</p>
+        <h3>4 项权限，没有站点权限。</h3>
+        <div class="perm-list">
+          <div><code>storage</code><span>存卡片和我的技能</span><b>本地</b></div>
+          <div><code>contextMenus</code><span>右键菜单一项</span><b>1 项</b></div>
+          <div><code>activeTab</code><span>你操作后，读取当前页一次</span><b>单次</b></div>
+          <div><code>scripting</code><span>注入读取选区的函数</span><b>按需</b></div>
+        </div>
+        <div class="perm-denied" aria-label="没有申请的权限"><span>没有</span><code>&lt;all_urls&gt;</code><code>tabs</code><code>webRequest</code><code>cookies</code></div>
+      </article>
+
+      <article class="tile gate-tile" data-reveal data-spotlight style="--d:60ms">
+        <p class="tile-kicker">授权时刻</p>
+        <h3>先有动作，再读一次。</h3>
+        <div class="gate-flow">
+          <div class="gate-path gate-ok">
+            <span class="gate-step"><b>你</b>右键 / 快捷键 / 点图标</span>
+            <span class="gate-arrow">→</span>
+            <span class="gate-step"><b>activeTab</b>授权当前页</span>
+            <span class="gate-arrow">→</span>
+            <span class="gate-step"><b>读取</b>选区一次</span>
+          </div>
+          <div class="gate-path gate-no">
+            <span class="gate-step"><b>没有动作</b>直接调用读取</span>
+            <span class="gate-arrow">→</span>
+            <span class="gate-step gate-reject"><b>拒绝</b>注入失败 · 角标 ! · 不保存</span>
+          </div>
+        </div>
+        <p class="gate-note">t2 反向对照已验证。车机语音助手只读导航目的地，是同一个权限思路。</p>
+      </article>
+
+      <article class="tile notdo-tile" data-reveal data-spotlight style="--d:120ms">
+        <p class="tile-kicker">边界</p>
+        <h3>明确不做。</h3>
+        <ul class="notdo-list">
+          <li>不抓整页</li><li>不联网</li><li>不上传</li><li>不自动投递</li><li>不自动发消息</li><li>不登录</li><li>不绕过付费墙</li>
+        </ul>
+        <p class="notdo-note">招聘网站条款、商店规则、竞品许可的变化，都不靠「以后再说」兜底；每项有对应测试或受限说明。</p>
+      </article>
+    </div>
+
+    <article class="tile parser-lab" data-reveal>
+      <div class="parser-head">
+        <div>
+          <p class="tile-kicker">LIVE PARSE · 真实核心</p>
+          <h3>改一段文字，看字段怎么拆。</h3>
+          <p>右边调用 <code>JobClip.makeClip</code>，与扩展、油猴脚本、模拟器和测试共用同一份逻辑。不上传，不请求网络。</p>
+        </div>
+        <span class="code-badge">lib/jobclip-core.js</span>
+      </div>
+      <div class="parser-grid">
+        <label class="parser-input" for="parseInput">
+          <span>选中的 JD 文字 <em>可直接编辑</em></span>
+          <textarea id="parseInput" spellcheck="false" rows="12">HMI 交互设计师
+示例智行科技有限公司
+上海 · 3-5年 · 本科
+25-40K·15薪
+
+岗位职责
+负责智能座舱 HMI 的交互方案，输出流程图、线框和高保真原型；与视觉、动效和研发协作落地。
+
+任职要求
+熟练使用 Figma、ProtoPie；了解 Kanzi 或 Unity；有车载项目经验优先。</textarea>
+        </label>
+        <div class="parser-output" id="parseOutput" aria-live="polite"></div>
+      </div>
+      <div class="parse-samples" aria-label="薪资识别样例">
+        <span><i>25–40K·15薪</i><b>25–40k/月 × 15薪</b></span>
+        <span><i>30–50万/年</i><b>25–41.7k/月（年薪折算）</b></span>
+        <span><i>8千–1.2万</i><b>8–12k/月（未注明，推断）</b></span>
+        <span><i>3–5年 / 2025–2026</i><b>不计入薪资（负样本）</b></span>
+      </div>
+    </article>
+  </section>
+
+  <!-- 04 · GITHUB 20 -->
+  <section class="chapter-section" id="github" data-section="github" data-no="04" data-title="GitHub 20">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">04 · GITHUB 20</p>
+      <h2>20 个仓库，4 个实测，1 个反例。</h2>
+      <p class="section-sub">2026-12-17 09:29:48–09:30:17（上海时间）逐个核验最新 commit。评分 = 适配 40 + 协同 25 + 追踪恢复 25 + 维护许可 10；Stars 只在同分时排序。</p>
+    </header>
+
+    <div class="repo-overview-grid">
+      <article class="tile repo-chart-tile" data-reveal>
+        <div class="tile-head-row">
+          <div><p class="tile-kicker">分数与状态</p><h3>从 92 到 30，差距在适配与边界。</h3></div>
+          <div class="legend" aria-label="图例"><span><i class="dot dot-mint"></i>实测通过</span><span><i class="dot dot-blue"></i>只读核验</span><span><i class="dot dot-orange"></i>实测受限</span><span><i class="dot dot-red"></i>风险对照</span></div>
+        </div>
+        <div class="repo-bars" id="repoBars"></div>
+      </article>
+      <div class="repo-summary-col">
+        <article class="tile weight-tile" data-reveal style="--d:60ms">
+          <p class="tile-kicker">评分权重</p>
+          <div class="weight-bar" role="img" aria-label="评分权重：适配 40，协同 25，追踪恢复 25，维护许可 10">
+            <i style="width:40%;background:var(--mint)"></i><i style="width:25%;background:var(--blue)"></i><i style="width:25%;background:var(--sky)"></i><i style="width:10%;background:var(--orange)"></i>
+          </div>
+          <div class="weight-legend"><span><b>40</b>适配</span><span><b>25</b>协同</span><span><b>25</b>追踪恢复</span><span><b>10</b>维护许可</span></div>
+        </article>
+        <article class="tile tested-tile" data-reveal style="--d:120ms">
+          <p class="tile-kicker">Top 4 · 实测通过</p>
+          <ul class="tested-list">
+            <li><b>web-ext</b><span>lint 0 错误 · 3 条已知警告</span><em>92</em></li>
+            <li><b>Playwright</b><span>扩展 22/22 · 油猴 13/13</span><em>90</em></li>
+            <li><b>Readability</b><span>提取 142 字 · MVP 不采用</span><em>84</em></li>
+            <li><b>Turndown</b><span>保留 H1 / H2 · 需清洗 script</span><em>81</em></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+
+    <div class="repo-controls" data-reveal>
+      <div class="filter-pills" id="repoFilters" role="group" aria-label="按类别筛选 GitHub 项目"></div>
+      <span class="repo-count" id="repoCount" aria-live="polite"></span>
+    </div>
+    <div class="repo-grid" id="repoGrid"></div>
+    <details class="excluded" data-reveal>
+      <summary>没有纳入的 5 个仓库 <span aria-hidden="true">+</span></summary>
+      <ul id="excludedList"></ul>
+    </details>
+  </section>
+
+  <!-- 05 · GLOBAL -->
+  <section class="chapter-section" id="global" data-section="global" data-no="05" data-title="全球坐标">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">05 · GLOBAL LANDSCAPE</p>
+      <h2>全球同类产品，验证了什么。</h2>
+      <p class="section-sub">把公开产品放回同一张图：谁在做采集、谁在做管理、谁在替用户操作。定位是编辑映射，不是逐项功能评测；信息按各产品公开页面归纳（2026-12）。</p>
+    </header>
+
+    <div class="global-grid">
+      <article class="tile global-map-card" data-reveal>
+        <div class="tile-head-row">
+          <div><p class="tile-kicker">定性定位图</p><h3>越靠左上，越本地、越只读；越靠右上，越账号化、越自动化。</h3></div>
+        </div>
+        <div class="map-wrap">
+          <div class="map-plane" id="globalMap" role="group" aria-label="全球同类工具定位图：JD 摘录板位于本地只读、求职专用象限；Huntr、Teal、Jobscan、Simplify 偏账号与自动化；Obsidian、Notion、Raindrop、Readwise 偏通用信息采集">
+            <span class="map-axis map-y-top">求职专用</span>
+            <span class="map-axis map-y-bottom">通用信息</span>
+            <span class="map-axis map-x-left">本地 · 只读 · 手动</span>
+            <span class="map-axis map-x-right">账号 · 云端 · 自动化</span>
+            
+            
+            
+            
+            <div class="map-gridlines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="map-note" id="mapNote" aria-live="polite">
+            <span class="tag tag-mint">本项目</span>
+            <b>JD 摘录板</b>
+            <p>只读选区，数据存本机，不联网；只拆岗位字段并按勾选技能算命中。</p>
+          </div>
+        </div>
+        <p class="fineprint">坐标为定性示意，用于说明产品取舍；不是市场调研或功能评分。点击圆点可查看一句话说明。</p>
+      </article>
+
+      <div class="global-insights">
+        <article class="tile insight-tile" data-reveal style="--d:60ms">
+          <span class="insight-icon i-mint" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>需求被验证</h3>
+          <p>Huntr、Teal 把保存岗位和投递看板做成订阅产品；Jobscan 用 JD 关键词算匹配分。岗位信息整理是成熟品类。</p>
+        </article>
+        <article class="tile insight-tile" data-reveal style="--d:120ms">
+          <span class="insight-icon i-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>
+          </span>
+          <h3>留出的空位</h3>
+          <p>本地优先、只读选区、面向设计岗的技能命中，这三件事同时做的产品没看到。差异点放在词表和模板，不卖代码。</p>
+        </article>
+        <article class="tile insight-tile" data-reveal style="--d:180ms">
+          <span class="insight-icon i-orange" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <h3>主动不做</h3>
+          <p>不接账号、不上传简历、不自动投递、不替用户发消息。自动投递涉及平台条款，也说不清数据去了哪里。</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="global-table tile" data-reveal>
+      <div class="tile-head-row">
+        <div><p class="tile-kicker">同类拆解</p><h3>它们擅长什么，我们拿什么、不拿什么。</h3></div>
+        <span class="tag tag-gray">编辑归纳 · 非实测</span>
+      </div>
+      <div class="global-rows" role="table" aria-label="全球同类工具对比">
+        <div class="global-row global-row-head" role="row">
+          <span role="columnheader">产品</span><span role="columnheader">类别</span><span role="columnheader">它擅长</span><span role="columnheader">本项目的取舍</span>
+        </div>
+        <div class="global-row" role="row"><span role="cell"><a href="https://huntr.co" target="_blank" rel="noopener noreferrer">Huntr ↗</a></span><span role="cell"><i class="dot dot-orange"></i>求职看板 / 云端 CRM</span><span role="cell">保存岗位、拖拽进度、联系人管理</span><span role="cell">卡片只放本机，不建账号</span></div>
+        <div class="global-row" role="row"><span role="cell"><a href="https://www.tealhq.com" target="_blank" rel="noopener noreferrer">Teal ↗</a></span><span role="cell"><i class="dot dot-orange"></i>求职管理</span><span role="cell">看板、关键词匹配、提醒、简历工具</span><span role="cell">只做选区摘录和本地技能命中</span></div>
+        <div class="global-row" role="row"><span role="cell"><a href="https://simplify.jobs" target="_blank" rel="noopener noreferrer">Simplify ↗</a></span><span role="cell"><i class="dot dot-red"></i>自动填表 / 投递</span><span role="cell">自动填申请表、批量投递、申请记录</span><span role="cell">不做自动投递与自动发消息</span></div>
+        <div class="global-row" role="row"><span role="cell"><a href="https://www.jobscan.co" target="_blank" rel="noopener noreferrer">Jobscan ↗</a></span><span role="cell"><i class="dot dot-blue"></i>简历匹配</span><span role="cell">对比简历与 JD 的关键词和格式</span><span role="cell">不上传简历，用勾选技能算命中率</span></div>
+        <div class="global-row" role="row"><span role="cell"><a href="https://obsidian.md/clipper" target="_blank" rel="noopener noreferrer">Obsidian Web Clipper ↗</a></span><span role="cell"><i class="dot dot-mint"></i>通用剪藏</span><span role="cell">本地 Markdown、模板、多浏览器</span><span role="cell">不绑定笔记软件，只拆岗位字段</span></div>
+        <div class="global-row" role="row"><span role="cell"><a href="https://www.notion.com/product/web-clipper" target="_blank" rel="noopener noreferrer">Notion Web Clipper ↗</a></span><span role="cell"><i class="dot dot-blue"></i>云端收藏</span><span role="cell">把页面保存到 Notion 工作区</span><span role="cell">不做通用收藏，不依赖云端账号</span></div>
+        <div class="global-row" role="row"><span role="cell"><a href="https://readwise.io/read" target="_blank" rel="noopener noreferrer">Readwise Reader ↗</a></span><span role="cell"><i class="dot dot-blue"></i>阅读与高亮</span><span role="cell">文章、PDF、邮件队列与高亮同步</span><span role="cell">不做阅读器，不跨端同步</span></div>
+        <div class="global-row" role="row"><span role="cell"><a href="https://raindrop.io" target="_blank" rel="noopener noreferrer">Raindrop.io ↗</a></span><span role="cell"><i class="dot dot-blue"></i>书签管理</span><span role="cell">书签、标签、合集与全文检索</span><span role="cell">不做书签收藏与整理</span></div>
+      </div>
+    </div>
+
+    <div class="design-refs tile" data-reveal>
+      <div class="tile-head-row">
+        <div><p class="tile-kicker">设计参考</p><h3>参考规范，不引入运行时依赖。</h3></div>
+        <span class="tag tag-mint">0 外部脚本 · 0 跟踪</span>
+      </div>
+      <div class="ref-chips" id="designRefs"></div>
+      <div class="design-rules">
+        <div><b>版式</b><span>8pt 栅格 · 24–32px 间距 · 圆角 16–28px · 正文 15–17px</span></div>
+        <div><b>动效</b><span>只动 transform / opacity · 180–640ms · 可中断 · 尊重 reduced-motion</span></div>
+        <div><b>可访问</b><span>对比度 ≥ 4.5:1 · 焦点环 · 键盘可操作 · 44px 触控目标</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · EVIDENCE -->
+  <section class="chapter-section" id="verify" data-section="verify" data-no="06" data-title="验证">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">06 · EVIDENCE</p>
+      <h2>通过数，和没测过的部分。</h2>
+      <p class="section-sub">测试脚本和原始 JSON 都在 <code>trials/</code> 里，可以重跑。所有「实测通过」指本机 Playwright 自带 Chromium；没有在你的 Chrome、Edge、Firefox 里装过。</p>
+    </header>
+
+    <div class="verify-grid">
+      <article class="tile verify-hero" data-reveal data-spotlight>
+        <div class="verify-big"><b data-count="91">91</b><span>项自动检查通过</span><small>t1 35 + t2 22 + t3 13 + t5 21</small></div>
+        <div class="verify-rings">
+          <div class="ring" style="--p:100"><span><b>35/35</b><i>t1 核心</i></span></div>
+          <div class="ring" style="--p:100"><span><b>22/22</b><i>t2 扩展</i></span></div>
+          <div class="ring" style="--p:100"><span><b>13/13</b><i>t3 油猴</i></span></div>
+          <div class="ring" style="--p:100"><span><b>21/21</b><i>t5 页面</i></span></div>
+        </div>
+        <p class="verify-note"><span class="tag tag-mint">0</span> 对外网络请求（t2 / t3 / t5）　<span class="tag tag-mint">0</span> axe critical / serious（主页面与摘录板）</p>
+      </article>
+
+      <article class="tile test-table-tile" data-reveal style="--d:60ms">
+        <p class="tile-kicker">五组检查</p>
+        <div class="test-rows">
+          <div class="test-row"><span class="test-id">t1</span><div><b>核心逻辑 · Node</b><p>35/35，含 8 个负样本</p></div><em class="ok">通过</em></div>
+          <div class="test-row"><span class="test-id">t2</span><div><b>真实 MV3 扩展 · Chromium 160</b><p>22/22；快捷键：受限（需真实 Chrome 手动按）</p></div><em class="ok">通过</em></div>
+          <div class="test-row"><span class="test-id">t3</span><div><b>油猴脚本 · GM API 垫片</b><p>13/13；真实管理器安装：受限</p></div><em class="ok">通过</em></div>
+          <div class="test-row"><span class="test-id">t4</span><div><b>Top 3 + turndown · web-ext / Node</b><p>web-ext 0 错误、3 条已知警告；Readability 提取 142 字；Turndown 保留 H1 / H2，<code>&lt;script&gt;</code> 文本会留下</p></div><em class="ok">通过</em></div>
+          <div class="test-row"><span class="test-id">t5</span><div><b>页面工具 · 浏览器</b><p>21/21；axe critical / serious：主页面 0，摘录板 0</p></div><em class="ok">通过</em></div>
+        </div>
+      </article>
+
+      <article class="tile failures-tile" data-reveal style="--d:120ms">
+        <p class="tile-kicker">首轮失败 → 修复</p>
+        <h3>先记录失败，再给通过数。</h3>
+        <ol class="failure-list" id="failureList"></ol>
+      </article>
+
+      <article class="tile limits-tile" data-reveal style="--d:180ms" data-spotlight>
+        <p class="tile-kicker">受限与未做</p>
+        <h3>这些还不能算已验证。</h3>
+        <ul class="limits-list">
+          <li><span class="tag tag-orange">待本人验证</span><p>在自己的 Chrome 加载 <code>ext/</code>，在真实招聘页摘 10 条（D1）</p></li>
+          <li><span class="tag tag-orange">待本人验证</span><p>手动按一次 <code>Alt+Shift+J</code>；自动测试走不到浏览器扩展快捷键</p></li>
+          <li><span class="tag tag-orange">受限</span><p>在 Tampermonkey / 脚本猫里安装 <code>jobclip.user.js</code></p></li>
+          <li><span class="tag tag-gray">未做</span><p>上架 Chrome 商店或油猴平台；开发者账号与审核规则需本人确认</p></li>
+          <li><span class="tag tag-gray">未测</span><p>Edge 没测；Firefox 只过了 <code>web-ext lint</code>，没有实际运行</p></li>
+        </ul>
+        <p class="fineprint">示例招聘页和公司全部虚构；薪资区间、定价、付费意愿标为建议值或推断。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 07 · STRATEGY -->
+  <section class="chapter-section" id="strategy" data-section="strategy" data-no="07" data-title="策略与边界">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">07 · DECISIONS &amp; BOUNDARIES</p>
+      <h2>先跑 7 天，再决定要不要卖。</h2>
+      <p class="section-sub">首发只做「求职中的设计师摘录 JD」一个场景。代码 MIT 开源；收费点放在词表、模板和定制上。定价、年薪与付费意愿都是建议值或推断。</p>
+    </header>
+
+    <div class="strategy-grid">
+      <article class="tile plan-tile" data-reveal>
+        <div class="tile-head-row">
+          <div><p class="tile-kicker">7 天最小验证</p><h3>每天只做一件能留下证据的事。</h3></div>
+          <span class="tag tag-mint">D1 先做</span>
+        </div>
+        <ol class="timeline">
+          <li><span class="tl-day">D1</span><b>真实招聘页摘 10 条</b><p>收集识别失败的截图或文字</p></li>
+          <li><span class="tl-day">D2</span><b>按失败样例补规则</b><p>t1 加对应测试</p></li>
+          <li><span class="tl-day">D3</span><b>录 60 秒演示</b><p>按 7 个镜头：选中 → 摘录 → 卡片 → 命中 → 导出</p></li>
+          <li><span class="tl-day">D4</span><b>写上架草稿与 FAQ</b><p>闲鱼 / 小红书，不发布</p></li>
+          <li><span class="tl-day">D5</span><b>本人确认后发布</b><p>不代发、不代登录</p></li>
+          <li><span class="tl-day">D6–7</span><b>观察咨询与下载</b><p>继续自用，记录条数</p></li>
+        </ol>
+        <div class="gates">
+          <div class="gate gate-go"><span>成功线</span><p>7 天咨询 ≥10 次，或买断 ≥3 单；且自用 ≥20 个岗位</p></div>
+          <div class="gate gate-wait"><span>观察线</span><p>咨询 3–9 次，买断 1–2 单；再跑 7 天，只改标题和演示</p></div>
+          <div class="gate gate-stop"><span>止损线</span><p>7 天 0 单且咨询 &lt;3 次；停止售卖，留作自用和作品集</p></div>
+        </div>
+      </article>
+
+      <article class="tile pricing-tile" data-reveal style="--d:60ms">
+        <p class="tile-kicker">定价阶梯 · 建议值</p>
+        <h3>代码开源，卖懂岗位的部分。</h3>
+        <div class="price-list">
+          <div class="price-row"><div><b>免费版</b><span>扩展 + 油猴源码，摘录、技能命中、导出</span></div><em>¥0</em></div>
+          <div class="price-row is-feature"><div><b>买断版 <i>建议价</i></b><span>设计岗技能词表包（UI / 交互 / HMI / 游戏 UI / 动效）、飞书 / Notion 模板、安装教程、一年词表更新</span></div><em>¥19–29</em></div>
+          <div class="price-row"><div><b>定制版 <i>建议价</i></b><span>按岗位方向定制词表和导出字段；按需改界面文案</span></div><em>¥199 起</em></div>
+        </div>
+        <div class="price-notes">
+          <div><b>发货</b><span>网盘链接或压缩包 + 安装文档，不含账号或密钥</span></div>
+          <div><b>兼容</b><span>目标 Chrome / Edge；实测 Playwright Chromium 160，Edge 未测；Firefox 只过 lint</span></div>
+          <div><b>售后</b><span>7 天文字答疑安装问题；词表错误免费修复；不代装、不远程</span></div>
+          <div><b>不承诺</b><span>招聘网站条款变化、买家自改代码后的问题</span></div>
+        </div>
+        <p class="fineprint">竞品免费、源码公开：一个 MIT，一个 PolyForm 非商用。单卖代码难有理由。</p>
+      </article>
+
+      <article class="tile salary-tile" data-reveal style="--d:120ms">
+        <div class="tile-head-row">
+          <div><p class="tile-kicker">HMI 求职叙事价值 · 推断</p><h3>这套能力能讲到哪一档。</h3></div>
+          <span class="tag tag-orange">推断 · 非招聘数据</span>
+        </div>
+        <div class="salary-chart" id="salaryChart" role="img" aria-label="四档年薪区间（推断）：入门 12–20 万，中级 20–35 万，资深 35–60 万，负责人 60 万以上"></div>
+        <p class="fineprint">单位：万元 / 年。没有可核验的招聘数据，区间仅用于排优先级；以招聘平台实时岗位为准。</p>
+      </article>
+
+      <article class="tile scale-tile" data-reveal style="--d:180ms">
+        <p class="tile-kicker">规模放大 100 倍</p>
+        <h3>不改代码，会先坏在哪。</h3>
+        <div class="scale-list">
+          <div><b>存储</b><span>整表一个 key、每次全量重写</span><em>按条存储 / 分页</em></div>
+          <div><b>渲染</b><span>每次全量 innerHTML</span><em>虚拟列表</em></div>
+          <div><b>识别</b><span>词表写死在代码里</span><em>可导入配置</em></div>
+          <div><b>去重</b><span>链接 + 岗位名哈希</span><em>跨站手动合并</em></div>
+          <div><b>售后</b><span>一个人重复答疑</span><em>FAQ + 视频</em></div>
+        </div>
+        <p class="fineprint">最先补：按条存储、词表配置。买断版卖的正是可导入的词表。</p>
+      </article>
+
+      <article class="tile risk-tile" data-reveal style="--d:240ms">
+        <div class="tile-head-row">
+          <div><p class="tile-kicker">20 项风险 · 方向 20 × HMI 主线</p><h3>每条风险都有做法和对应场景。</h3></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="openRiskDialog">查看全部 20 项 <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="risk-groups" id="riskGroups"></div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="#overview">
+          <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="24" rx="5" fill="currentColor"/><path d="M11 12.5h10M11 17h7" stroke="#050506" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="23" r="2" fill="#050506"/></svg></span>
+          <span><strong>JD 摘录板</strong><small>SIDEBIZ · 20</small></span>
+        </a>
+        <p>把招聘页上的 JD，摘成能筛选、能命中、能导出的卡片。数据留在你自己的电脑上。</p>
+        <div class="footer-actions">
+          <a class="btn btn-white btn-sm" href="#tool">打开在线演示</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/wulinjun007/sidebiz-20-job-clip-extension" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a>
+        </div>
+      </div>
+      <div class="footer-cols">
+        <div><h4>页面</h4><a href="#overview">总览</a><a href="#tool">在线演示</a><a href="#flow">工作流</a><a href="#github">GitHub 20</a><a href="#global">全球坐标</a></div>
+        <div><h4>材料</h4><a href="https://github.com/wulinjun007/sidebiz-20-job-clip-extension/blob/main/report.md" target="_blank" rel="noopener noreferrer">完整报告 ↗</a><a href="https://github.com/wulinjun007/sidebiz-20-job-clip-extension/blob/main/iterations/ROUND_LOG.md" target="_blank" rel="noopener noreferrer">5 轮去 AI 味 ↗</a><a href="https://github.com/wulinjun007/sidebiz-20-job-clip-extension/tree/main/trials" target="_blank" rel="noopener noreferrer">测试脚本与结果 ↗</a><a href="https://github.com/wulinjun007/sidebiz-20-job-clip-extension/blob/main/samples/ranked-repos.json" target="_blank" rel="noopener noreferrer">20 个仓库原始数据 ↗</a></div>
+        <div><h4>参考</h4><a href="https://developer.apple.com/design/human-interface-guidelines/" target="_blank" rel="noopener noreferrer">Apple HIG ↗</a><a href="https://appleslides.com" target="_blank" rel="noopener noreferrer">Apple Slides ↗</a><a href="https://github.com/shadcn-ui/ui" target="_blank" rel="noopener noreferrer">shadcn/ui ↗</a><a href="https://github.com/radix-ui/primitives" target="_blank" rel="noopener noreferrer">Radix Primitives ↗</a></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>SIDEBIZ · 20 · 示例招聘页和公司均为虚构 · 定价与年薪为建议值 / 推断 · GitHub 核验 2026-12-17 09:29–09:30（上海时间）</p>
+      <p>MIT License · 页面无外部脚本、无跟踪 · 动效尊重 <code>prefers-reduced-motion</code></p>
+    </div>
+  </footer>
 </main>
-<footer><p>方向 20 · 生成于 2026-12-17（上海时间）· <a href="https://github.com/wulinjun007/sidebiz-20-job-clip-extension">GitHub 仓库</a> · 示例招聘页和公司全部虚构</p></footer>
-<script src="assets-data-hero.js"></script><script src="assets-data-cards.js"></script><script src="assets-data-privacy.js"></script>
-<script>document.getElementById("heroImg").src=IMG.hero;document.getElementById("cardsImg").src=IMG.cards;document.getElementById("privacyImg").src=IMG.privacy;</script>
-<script src="lib/jobclip-core.js"></script><script src="sim/mock-chrome.js"></script><script src="sim/app.js"></script>
-</body></html>
+</div>
+
+<dialog class="modal repo-dialog" id="repoDialog" aria-labelledby="repoDialogTitle">
+  <div class="modal-inner">
+    <button type="button" class="modal-close" data-close-dialog aria-label="关闭项目详情">×</button>
+    <div id="repoDialogBody"></div>
+  </div>
+</dialog>
+
+<dialog class="modal risk-dialog" id="riskDialog" aria-labelledby="riskDialogTitle">
+  <div class="modal-inner">
+    <button type="button" class="modal-close" data-close-dialog aria-label="关闭风险清单">×</button>
+    <header class="modal-head">
+      <p class="tile-kicker">20 项风险 · 方向 20 × HMI 主线</p>
+      <h2 id="riskDialogTitle">每条风险的做法与对应场景。</h2>
+    </header>
+    <div class="risk-modal-list" id="riskModalList"></div>
+  </div>
+</dialog>
+
+<noscript><div class="noscript">模拟器与项目筛选需要 JavaScript；页面正文和下载链接不依赖脚本。</div></noscript>
+<script src="site-data.js"></script>
+<script src="site.js"></script>
+<script src="lib/jobclip-core.js"></script>
+<script src="sim/mock-chrome.js"></script>
+<script src="sim/app.js"></script>
+</body>
+</html>

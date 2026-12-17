@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JD 摘录板</title><link rel="stylesheet" href="board.css"></head>
+<body>
+<main>
+<header class="bar"><h1>JD 摘录板</h1><span id="stat" class="muted"></span></header>
+<section class="panel" aria-labelledby="skillsH">
+  <h2 id="skillsH">我的技能</h2>
+  <p class="small muted">勾选你会的，每张卡片会算出岗位要求里你命中多少。只存在本机。</p>
+  <div id="skills" class="chips" role="group" aria-label="技能"></div>
+</section>
+<section class="panel tools" aria-label="筛选和导出">
+  <label>搜索 <input id="q" type="search" placeholder="岗位、公司、原文"></label>
+  <label>状态 <select id="fs"><option value="">全部</option></select></label>
+  <label>排序 <select id="sort"><option value="at">最新摘录</option><option value="match">技能命中</option><option value="salary">薪资上限</option></select></label>
+  <span class="grow"></span>
+  <button type="button" id="md" class="btn">导出 Markdown</button>
+  <button type="button" id="csv" class="btn">导出 CSV</button>
+  <button type="button" id="bak" class="btn">备份 JSON</button>
+  <label class="btn file">导入 JSON<input id="imp" type="file" accept="application/json,.json"></label>
+  <button type="button" id="clear" class="btn danger">清空</button>
+</section>
+<p id="msg" role="status" class="small"></p>
+<ol id="list" class="cards" aria-label="岗位卡片"></ol>
+<p id="empty" class="muted" hidden>还没有摘录。在招聘页选中岗位文字，右键选「摘录到 JD 摘录板」，或按 Alt+Shift+J。</p>
+</main>
+<script src="lib/jobclip-core.js"></script>
+<script src="board.js"></script>
+</body></html>

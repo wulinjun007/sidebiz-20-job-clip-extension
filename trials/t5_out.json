@@ -1,9 +1,9 @@
 {
- "at": "2026-12-17T01:52:56.983Z",
+ "at": "2026-12-17T16:14:25.563Z",
  "base": "http://127.0.0.1:8933/",
  "summary": {
-  "checks": 21,
-  "passed": 21,
+  "checks": 29,
+  "passed": 29,
   "axe": {
    "critical": 0,
    "serious": 0,
@@ -90,14 +90,49 @@
    "info": "https://github.com/wulinjun007/sidebiz-20-job-clip-extension/archive/refs/heads/main.zip"
   },
   {
-   "name": "3 张 AI 图都加载并标注「AI 生成」",
+   "name": "七个章节齐全：总览到策略与边界",
    "pass": true,
-   "info": "[[true,true],[true,true],[true,true]]"
+   "info": "[\"overview\",\"tool\",\"flow\",\"github\",\"global\",\"verify\",\"strategy\"]"
   },
   {
-   "name": "十件事章节齐全，验证在最后",
+   "name": "20 个仓库卡片、4 个实测主卡、20 行分数图",
    "pass": true,
-   "info": "[\"tool\",\"brief\",\"salary\",\"github\",\"principles\",\"scale\",\"risks\",\"models\",\"rounds\",\"verify\"]"
+   "info": "[20,4,20]"
+  },
+  {
+   "name": "实时解析调用核心：岗位 A 命中 29%",
+   "pass": true,
+   "info": "已拆分 · 只在本机命中 29%HMI 交互设计师示例智行科技有限公司 · 上海 · 25-40k/月 × 15薪 · 3-5年 · 本科薪资25-40k/月 × 15薪经验3-5"
+  },
+  {
+   "name": "筛选「实测」只剩 4 个",
+   "pass": true,
+   "info": "4"
+  },
+  {
+   "name": "点开仓库卡出现详情弹窗",
+   "pass": true,
+   "info": "\n  \n    ×\n    #01 · GITHUB REPO · 发布前检查web-extmozilla/web-ext92总分 / 100实测通过★ 3,159·MPL-2.0"
+  },
+  {
+   "name": "改一段文字，实时解析更新为实习日薪",
+   "pass": true,
+   "info": "已拆分 · 只在本机命中 50%视觉设计实习生示例出行科技有限公司 · 深圳 · 200-300 元/天 · 应届/实习 · 本科及以上薪资200-300 元/天经验应届/实习学历本科及以上城市深圳✓"
+  },
+  {
+   "name": "全球定位图 9 个点，点击可看说明",
+   "pass": true,
+   "info": "[9,\"求职看板Huntr保存岗位、投递看板、联系人管理与简历定制。取舍卡片只放本机，不建账号。打开官网 ↗\"]"
+  },
+  {
+   "name": "20 项风险清单可打开",
+   "pass": true,
+   "info": "20"
+  },
+  {
+   "name": "8 个设计参考链接与 9 个本地下载文件",
+   "pass": true,
+   "info": "[8,9]"
   },
   {
    "name": "axe 主页面无 critical / serious；反向对照会报",
@@ -123,6 +158,11 @@
    "name": "手机宽度 390：没有横向溢出，模拟器按钮可见",
    "pass": true,
    "info": "{\"sw\":390,\"btn\":true}"
+  },
+  {
+   "name": "手机导航抽屉可开，遮罩与 aria-expanded 同步",
+   "pass": true,
+   "info": "{\"open\":true,\"scrim\":true,\"exp\":\"true\"}"
   }
  ]
 }

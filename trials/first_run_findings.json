@@ -1,0 +1,44 @@
+[
+ {
+  "test": "t1 核心单测",
+  "first": "31/32：整条摘录的技能命中率期望 50%，实际 33%",
+  "cause": "期望值手算错了：示例 JD 补了「座舱」后是 6 项技能，命中 2 项应为 33%；代码没错",
+  "fix": "改期望值，不改代码",
+  "type": "手算错误"
+ },
+ {
+  "test": "t4 web-ext lint",
+  "first": "2 个错误：BACKGROUND_SERVICE_WORKER_NOFALLBACK、ADDON_ID_REQUIRED",
+  "cause": "manifest 只写了 Chrome 的 service_worker，Firefox 需要 background.scripts 备用和扩展 id",
+  "fix": "加 background.scripts 和 gecko id；后台脚本改成先判断 JobClip 是否已载入再 importScripts；改后 0 错误",
+  "type": "兼容"
+ },
+ {
+  "test": "t4 web-ext lint",
+  "first": "改后多出 2 条「最低 Firefox 版本不支持某个键」警告",
+  "cause": "data_collection_permissions 需要较新的 Firefox（桌面和安卓要求不同）",
+  "fix": "strict_min_version 提到 142.0",
+  "type": "兼容"
+ },
+ {
+  "test": "t5 页面工具",
+  "first": "在页面里只选标题再右键摘录，岗位 A 的公司、薪资、完整原文被冲掉，「命中」查不到卡片",
+  "cause": "upsert 用新摘录整条覆盖旧记录；公司名还会从页面标题第二段猜成招聘网站名",
+  "fix": "改为合并：新值非空才覆盖、技能取并集、原文保留较长的一份；从页面标题猜的公司不覆盖选区里识别的公司；t1 加 1 项测试",
+  "type": "真实缺陷"
+ },
+ {
+  "test": "t5 页面工具",
+  "first": "axe 在摘录板里报 link-name（serious）1 处",
+  "cause": "导出时临时插入的下载链接没有文字",
+  "fix": "下载链接加文字并 hidden（扩展和油猴版都改）",
+  "type": "可访问性"
+ },
+ {
+  "test": "t5 页面工具",
+  "first": "控制台 4 个 404：根目录的 board.css、board.js",
+  "cause": "模拟器给 srcdoc 加 <base href=\"ext/\">，Chromium 预加载没按 base 解析，先按根目录请求",
+  "fix": "不用 base，把相对路径直接改写成 ext/ 开头",
+  "type": "模拟器问题"
+ }
+]

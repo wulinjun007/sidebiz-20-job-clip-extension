@@ -1,0 +1,482 @@
+{
+ "queriedFrom": "2026-12-17T01:29:48.018Z",
+ "queriedTo": "2026-12-17T01:30:17.730Z",
+ "via": "cursor-github getRepository + listCommits(per_page=1)",
+ "repos": [
+  {
+   "name": "mozilla/web-ext",
+   "info": {
+    "stars": 3159,
+    "license": "MPL-2.0",
+    "archived": false,
+    "desc": "A command line tool to help build, run, and test web extensions",
+    "pushed": "2026-12-16T07:49:19Z",
+    "lang": "JavaScript",
+    "url": "https://github.com/mozilla/web-ext",
+    "default_branch": "main",
+    "full": "mozilla/web-ext"
+   },
+   "commit": {
+    "sha": "e4b1a62f146ef55f7ac82198d08eb8e18c2654bb",
+    "date": "2026-12-16T07:49:16Z",
+    "msg": "chore(deps): bump jose from 6.3.0 to 6.3.1 (#3974)"
+   }
+  },
+  {
+   "name": "mozilla/readability",
+   "info": {
+    "stars": 11581,
+    "license": "Apache-2.0",
+    "archived": false,
+    "desc": "A standalone version of the readability lib",
+    "pushed": "2026-08-04T00:16:05Z",
+    "lang": "JavaScript",
+    "url": "https://github.com/mozilla/readability",
+    "default_branch": "main",
+    "full": "mozilla/readability"
+   },
+   "commit": {
+    "sha": "ab4027a8b37669745016869a37a504727992b2ba",
+    "date": "2026-07-09T11:32:19Z",
+    "msg": "Bump the npm_and_yarn group across 1 directory with 11 updates"
+   }
+  },
+  {
+   "name": "mixmark-io/turndown",
+   "info": {
+    "stars": 11552,
+    "license": "MIT",
+    "archived": false,
+    "desc": "🛏 An HTML to Markdown converter written in JavaScript",
+    "pushed": "2026-12-06T18:57:18Z",
+    "lang": "JavaScript",
+    "url": "https://github.com/mixmark-io/turndown",
+    "default_branch": "master",
+    "full": "mixmark-io/turndown"
+   },
+   "commit": {
+    "sha": "207d76e2f837489d587e051f6e0cb6dba10f8302",
+    "date": "2026-12-06T18:57:17Z",
+    "msg": "Merge pull request #572 from mixmark-io/deps/domino-2.3.0"
+   }
+  },
+  {
+   "name": "wxt-dev/wxt",
+   "info": {
+    "stars": 10859,
+    "license": "MIT",
+    "archived": false,
+    "desc": "⚡ Next-gen Web Extension Framework",
+    "pushed": "2026-12-15T20:23:37Z",
+    "lang": "TypeScript",
+    "url": "https://github.com/wxt-dev/wxt",
+    "default_branch": "main",
+    "full": "wxt-dev/wxt"
+   },
+   "commit": {
+    "sha": "3c03be05454de141c661b195012fc03581b07104",
+    "date": "2026-12-15T20:23:36Z",
+    "msg": "docs: Added \"Markway\" to showcase (#2844)"
+   }
+  },
+  {
+   "name": "GoogleChrome/chrome-extensions-samples",
+   "info": {
+    "stars": 17916,
+    "license": "Apache-2.0",
+    "archived": false,
+    "desc": "Chrome Extensions Samples",
+    "pushed": "2026-12-16T20:21:26Z",
+    "lang": "JavaScript",
+    "url": "https://github.com/GoogleChrome/chrome-extensions-samples",
+    "default_branch": "main",
+    "full": "GoogleChrome/chrome-extensions-samples"
+   },
+   "commit": {
+    "sha": "3070426b432c6cd1b4ff798b2e88535a0defb64e",
+    "date": "2026-12-16T20:18:34Z",
+    "msg": "Bump semver in /functional-samples/tutorial.terminate-sw/selenium (#1858)"
+   }
+  },
+  {
+   "name": "mozilla/webextension-polyfill",
+   "info": {
+    "stars": 3072,
+    "license": "MPL-2.0",
+    "archived": true,
+    "desc": "A lightweight polyfill library for Promise-based WebExtension APIs in Chrome",
+    "pushed": "2026-07-30T12:16:33Z",
+    "lang": "JavaScript",
+    "url": "https://github.com/mozilla/webextension-polyfill",
+    "default_branch": "master",
+    "full": "mozilla/webextension-polyfill"
+   },
+   "commit": {
+    "sha": "ca8469153288256d64340e09936f34d799e58eca",
+    "date": "2026-07-30T12:15:44Z",
+    "msg": "Final README update: Chrome supports browser namespace (#942)"
+   }
+  },
+  {
+   "name": "violentmonkey/violentmonkey",
+   "info": {
+    "stars": 9353,
+    "license": "MIT",
+    "archived": false,
+    "desc": "Violentmonkey provides userscripts support for browsers. It works on browsers with WebExtensions support.",
+    "pushed": "2026-12-17T00:45:43Z",
+    "lang": "JavaScript",
+    "url": "https://github.com/violentmonkey/violentmonkey",
+    "default_branch": "master",
+    "full": "violentmonkey/violentmonkey"
+   },
+   "commit": {
+    "sha": "eeb0254503ba5b1282a36b6bcb9115c8d167e4bc",
+    "date": "2026-12-17T00:45:34Z",
+    "msg": "fix: avoid double render + restore scroll more reliably"
+   }
+  },
+  {
+   "name": "crxjs/chrome-extension-tools",
+   "info": {
+    "stars": 4189,
+    "license": null,
+    "archived": false,
+    "desc": "Build cross-browser extensions with native HMR and zero-config setup",
+    "pushed": "2026-12-10T19:27:22Z",
+    "lang": "TypeScript",
+    "url": "https://github.com/crxjs/chrome-extension-tools",
+    "default_branch": "main",
+    "full": "crxjs/chrome-extension-tools"
+   },
+   "commit": {
+    "sha": "27d902c262d17afc2102c1e8aac554f1db083461",
+    "date": "2026-12-03T21:13:06Z",
+    "msg": "Merge pull request #1262 from tranhoangtu-it/fix/ws-send-custom-event-1260"
+   }
+  },
+  {
+   "name": "PlasmoHQ/plasmo",
+   "info": {
+    "stars": 13359,
+    "license": "MIT",
+    "archived": false,
+    "desc": "🧩 The Browser Extension Framework",
+    "pushed": "2026-12-16T22:12:04Z",
+    "lang": "TypeScript",
+    "url": "https://github.com/PlasmoHQ/plasmo",
+    "default_branch": "main",
+    "full": "PlasmoHQ/plasmo"
+   },
+   "commit": {
+    "sha": "9369e2835de237caa60620b74b12ea3e2d4f3600",
+    "date": "2025-05-17T20:57:08Z",
+    "msg": "chore: allow canvas to run"
+   }
+  },
+  {
+   "name": "Tampermonkey/tampermonkey",
+   "info": {
+    "stars": 5981,
+    "license": "GPL-3.0",
+    "archived": false,
+    "desc": "Tampermonkey is the most popular userscript manager, with over 10 million users. It's available for Chrome, Microsoft Edge, Safari, Opera Next, and Firefox. ",
+    "pushed": "2025-03-30T16:01:47Z",
+    "lang": "JavaScript",
+    "url": "https://github.com/Tampermonkey/tampermonkey",
+    "default_branch": "master",
+    "full": "Tampermonkey/tampermonkey"
+   },
+   "commit": {
+    "sha": "cdfc253c07267104de29d8cebb88fcd621ae5167",
+    "date": "2025-03-30T16:01:11Z",
+    "msg": "Add \"new\" label to new bug reports by default"
+   }
+  },
+  {
+   "name": "quoid/userscripts",
+   "info": {
+    "stars": 5012,
+    "license": "GPL-3.0",
+    "archived": false,
+    "desc": "An open-source userscript manager for Safari",
+    "pushed": "2026-10-16T16:57:00Z",
+    "lang": "Swift",
+    "url": "https://github.com/quoid/userscripts",
+    "default_branch": "main",
+    "full": "quoid/userscripts"
+   },
+   "commit": {
+    "sha": "8b743e37dd7dfc8a510aff4e5e2ab8b1cc9210df",
+    "date": "2026-05-10T01:09:42Z",
+    "msg": "Merge pull request #928 from quoid/theme-setting"
+   }
+  },
+  {
+   "name": "scriptscat/scriptcat",
+   "info": {
+    "stars": 6110,
+    "license": "GPL-3.0",
+    "archived": false,
+    "desc": "ScriptCat, a browser extension that can execute userscript; 脚本猫，一个可以执行用户脚本的浏览器扩展",
+    "pushed": "2026-12-16T06:15:00Z",
+    "lang": "TypeScript",
+    "url": "https://github.com/scriptscat/scriptcat",
+    "default_branch": "main",
+    "full": "scriptscat/scriptcat"
+   },
+   "commit": {
+    "sha": "796a79ce52982ce3e9a9b28eb34f84132b43bc16",
+    "date": "2026-12-16T06:14:59Z",
+    "msg": "📄 明确脚本更新与批量更新的架构契约及 Agent 指引 (#1900)"
+   }
+  },
+  {
+   "name": "gildas-lormeau/SingleFile",
+   "info": {
+    "stars": 23178,
+    "license": "AGPL-3.0",
+    "archived": false,
+    "desc": "Web Extension for saving a faithful copy of a complete web page in a single HTML file",
+    "pushed": "2026-12-16T23:53:01Z",
+    "lang": "JavaScript",
+    "url": "https://github.com/gildas-lormeau/SingleFile",
+    "default_branch": "main",
+    "full": "gildas-lormeau/SingleFile"
+   },
+   "commit": {
+    "sha": "e7de70119f67fbb8eeebcca9f50104873e7b6669",
+    "date": "2026-12-16T23:52:59Z",
+    "msg": "reword the label of a file matching a proof"
+   }
+  },
+  {
+   "name": "obsidianmd/obsidian-clipper",
+   "info": {
+    "stars": 5894,
+    "license": "MIT",
+    "archived": false,
+    "desc": "Highlight and capture the web in your favorite browser. The official Web Clipper extension for Obsidian.",
+    "pushed": "2026-11-29T16:10:00Z",
+    "lang": "TypeScript",
+    "url": "https://github.com/obsidianmd/obsidian-clipper",
+    "default_branch": "main",
+    "full": "obsidianmd/obsidian-clipper"
+   },
+   "commit": {
+    "sha": "048e5ba7d392b580818da71da97f0eb82d1e9207",
+    "date": "2026-11-29T16:09:40Z",
+    "msg": "1.8.6"
+   }
+  },
+  {
+   "name": "greasyfork-org/greasyfork",
+   "info": {
+    "stars": 2183,
+    "license": "GPL-3.0",
+    "archived": false,
+    "desc": "An online repository of user scripts.",
+    "pushed": "2026-12-16T22:30:03Z",
+    "lang": "Ruby",
+    "url": "https://github.com/greasyfork-org/greasyfork",
+    "default_branch": "main",
+    "full": "greasyfork-org/greasyfork"
+   },
+   "commit": {
+    "sha": "3a1d3988c7568aade945a62c24686bf71bad7e6e",
+    "date": "2026-12-16T22:30:00Z",
+    "msg": "Update vite further"
+   }
+  },
+  {
+   "name": "zoepan0109-coder/job-application-tracker-extension",
+   "info": {
+    "stars": 23,
+    "license": "NOASSERTION",
+    "archived": false,
+    "desc": "一款面向秋招求职的 Chrome/Edge 投递记录助手，支持招聘网站信息提取、本地进度管理与 CSV 导出。",
+    "pushed": "2026-07-27T01:19:10Z",
+    "lang": "JavaScript",
+    "url": "https://github.com/zoepan0109-coder/job-application-tracker-extension",
+    "default_branch": "main",
+    "full": "zoepan0109-coder/job-application-tracker-extension"
+   },
+   "commit": {
+    "sha": "274cfc0188fa101f0b8081a4c64577974a436e5f",
+    "date": "2026-07-27T01:12:35Z",
+    "msg": "Add Codex skill for extension setup"
+   }
+  },
+  {
+   "name": "siyeongkkk-web/job-application-tracker-extension",
+   "info": {
+    "stars": 5,
+    "license": "MIT",
+    "archived": false,
+    "desc": "本地优先的 Chrome 秋招投递记录助手，支持岗位采集、AI 字段补全、进度看板与 Excel 导出。",
+    "pushed": "2026-09-29T14:09:36Z",
+    "lang": "JavaScript",
+    "url": "https://github.com/siyeongkkk-web/job-application-tracker-extension",
+    "default_branch": "main",
+    "full": "siyeongkkk-web/job-application-tracker-extension"
+   },
+   "commit": {
+    "sha": "8d44372f007e4a4065475c01f9c72b5e2b472736",
+    "date": "2026-09-29T14:06:50Z",
+    "msg": "Fix tracking multiple roles from the same recruitment page"
+   }
+  },
+  {
+   "name": "yangfeng20/boss_batch_push",
+   "info": {
+    "stars": 870,
+    "license": "Apache-2.0",
+    "archived": false,
+    "desc": "Boss直聘批量投简历，批量发送自定义招呼语，油猴脚本自动投递｜升级版 AI 工作猎手 → ai-job",
+    "pushed": "2026-08-27T06:07:20Z",
+    "lang": "JavaScript",
+    "url": "https://github.com/yangfeng20/boss_batch_push",
+    "default_branch": "master",
+    "full": "yangfeng20/boss_batch_push"
+   },
+   "commit": {
+    "sha": "ca5ba96222b0082fcaf447448e8e09633e9d128a",
+    "date": "2026-08-27T06:05:56Z",
+    "msg": "docs: README 增加 beacon 面试助手推广位"
+   }
+  },
+  {
+   "name": "fregante/Awesome-WebExtensions",
+   "info": {
+    "stars": 1529,
+    "license": "CC0-1.0",
+    "archived": false,
+    "desc": "A curated list of awesome resources for WebExtensions development.",
+    "pushed": "2026-09-16T16:39:59Z",
+    "lang": null,
+    "url": "https://github.com/fregante/Awesome-WebExtensions",
+    "default_branch": "main",
+    "full": "fregante/Awesome-WebExtensions"
+   },
+   "commit": {
+    "sha": "d3d4c33440212f8fe5264de42560e0e5248f653c",
+    "date": "2026-09-16T16:39:59Z",
+    "msg": "Update the Extension.js entry (#126)"
+   }
+  },
+  {
+   "name": "lisonge/vite-plugin-monkey",
+   "info": {
+    "stars": 2072,
+    "license": "MIT",
+    "archived": false,
+    "desc": "A vite plugin server and build your.user.js for userscript engine like Tampermonkey, Violentmonkey, Greasemonkey, ScriptCat",
+    "pushed": "2026-12-16T15:47:50Z",
+    "lang": "TypeScript",
+    "url": "https://github.com/lisonge/vite-plugin-monkey",
+    "default_branch": "main",
+    "full": "lisonge/vite-plugin-monkey"
+   },
+   "commit": {
+    "sha": "e6e15675708f03ca878d0eb46346e2521ad69050",
+    "date": "2026-09-15T13:46:27Z",
+    "msg": "docs: add English anchors and local network access guidance"
+   }
+  },
+  {
+   "name": "Jianxuan-Li/junt",
+   "info": {
+    "stars": 16,
+    "license": null,
+    "archived": false,
+    "desc": "A chrome extension to track your job applications",
+    "pushed": "2024-05-01T05:08:16Z",
+    "lang": "TypeScript",
+    "url": "https://github.com/Jianxuan-Li/junt",
+    "default_branch": "master",
+    "full": "Jianxuan-Li/junt"
+   },
+   "commit": {
+    "sha": "1686e683c1db7f210af99233c726ad1a8be81a87",
+    "date": "2024-01-20T14:02:16Z",
+    "msg": "Merge pull request #33 from Jianxuan-Li/dependabot/npm_and_yarn/lint-staged-15.2.0"
+   }
+  },
+  {
+   "name": "darkreader/darkreader",
+   "info": {
+    "stars": 22691,
+    "license": "MIT",
+    "archived": false,
+    "desc": "Dark Reader Chrome and Firefox extension",
+    "pushed": "2026-12-16T19:54:31Z",
+    "lang": "TypeScript",
+    "url": "https://github.com/darkreader/darkreader",
+    "default_branch": "main",
+    "full": "darkreader/darkreader"
+   },
+   "commit": {
+    "sha": "31d8aac537c4424a68d875439c4163402bd4f5df",
+    "date": "2026-12-16T19:54:29Z",
+    "msg": "Update fixes for flixbus (#16377)"
+   }
+  },
+  {
+   "name": "raizer88/fai-impazzire-hr",
+   "info": {
+    "stars": 48,
+    "license": "MIT",
+    "archived": false,
+    "desc": "Tampermonkey userscript: auto-report LinkedIn job postings missing pay transparency. Fai impazzire HR!",
+    "pushed": "2026-12-16T09:34:12Z",
+    "lang": "JavaScript",
+    "url": "https://github.com/raizer88/fai-impazzire-hr",
+    "default_branch": "main",
+    "full": "raizer88/fai-impazzire-hr"
+   },
+   "commit": {
+    "sha": "936603f8a26f18b5b6e046353d95411b584c4411",
+    "date": "2026-12-16T09:32:11Z",
+    "msg": "v2.1.3: carica lo script su tutte le pagine LinkedIn (navigazione SPA)"
+   }
+  },
+  {
+   "name": "microsoft/playwright",
+   "info": {
+    "stars": 102688,
+    "license": "Apache-2.0",
+    "archived": false,
+    "desc": "Playwright is a framework for Web Testing and Automation. It allows testing Chromium, Firefox and WebKit with a single API. ",
+    "pushed": "2026-12-17T01:19:40Z",
+    "lang": "TypeScript",
+    "url": "https://github.com/microsoft/playwright",
+    "default_branch": "main",
+    "full": "microsoft/playwright"
+   },
+   "commit": {
+    "sha": "49c7076289af188b76fdd4a7e9c54f3d1d6312a8",
+    "date": "2026-12-17T00:12:19Z",
+    "msg": "fix(transform): prefer exact tsconfig paths over wildcards (#44826)"
+   }
+  },
+  {
+   "name": "scrum-gang/jobhub-chrome",
+   "info": {
+    "stars": 8,
+    "license": "GPL-3.0",
+    "archived": true,
+    "desc": ":pushpin: Extension to keep track of job applications ad-hoc",
+    "pushed": "2019-03-25T03:52:17Z",
+    "lang": "OCaml",
+    "url": "https://github.com/scrum-gang/jobhub-chrome",
+    "default_branch": "master",
+    "full": "scrum-gang/jobhub-chrome"
+   },
+   "commit": {
+    "sha": "085afeb3bf459dd2d99e79cea0142ae6e6c879e4",
+    "date": "2019-03-25T03:18:51Z",
+    "msg": "doc: update badges"
+   }
+  }
+ ]
+}

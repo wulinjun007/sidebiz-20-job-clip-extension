@@ -1,0 +1,229 @@
+{
+ "queried": "2026-12-17 09:29:48 – 09:30:17",
+ "tz": "Asia/Shanghai",
+ "via": "cursor-github getRepository + listCommits(per_page=1)",
+ "included": [
+  {
+   "rank": 1,
+   "name": "mozilla/web-ext",
+   "stars": 3159,
+   "lic": "MPL-2.0",
+   "sha": "e4b1a62",
+   "date": "2026-12-16",
+   "score": 92,
+   "status": "实测通过"
+  },
+  {
+   "rank": 2,
+   "name": "microsoft/playwright",
+   "stars": 102688,
+   "lic": "Apache-2.0",
+   "sha": "49c7076",
+   "date": "2026-12-17",
+   "score": 90,
+   "status": "实测通过"
+  },
+  {
+   "rank": 3,
+   "name": "mozilla/readability",
+   "stars": 11581,
+   "lic": "Apache-2.0",
+   "sha": "ab4027a",
+   "date": "2026-07-09",
+   "score": 84,
+   "status": "实测通过"
+  },
+  {
+   "rank": 4,
+   "name": "mixmark-io/turndown",
+   "stars": 11552,
+   "lic": "MIT",
+   "sha": "207d76e",
+   "date": "2026-12-07",
+   "score": 81,
+   "status": "实测通过"
+  },
+  {
+   "rank": 5,
+   "name": "GoogleChrome/chrome-extensions-samples",
+   "stars": 17916,
+   "lic": "Apache-2.0",
+   "sha": "3070426",
+   "date": "2026-12-17",
+   "score": 79,
+   "status": "只读核验"
+  },
+  {
+   "rank": 6,
+   "name": "obsidianmd/obsidian-clipper",
+   "stars": 5894,
+   "lic": "MIT",
+   "sha": "048e5ba",
+   "date": "2026-11-30",
+   "score": 77,
+   "status": "只读核验"
+  },
+  {
+   "rank": 7,
+   "name": "wxt-dev/wxt",
+   "stars": 10859,
+   "lic": "MIT",
+   "sha": "3c03be0",
+   "date": "2026-12-16",
+   "score": 74,
+   "status": "只读核验"
+  },
+  {
+   "rank": 8,
+   "name": "lisonge/vite-plugin-monkey",
+   "stars": 2072,
+   "lic": "MIT",
+   "sha": "e6e1567",
+   "date": "2026-09-15",
+   "score": 71,
+   "status": "只读核验"
+  },
+  {
+   "rank": 9,
+   "name": "violentmonkey/violentmonkey",
+   "stars": 9353,
+   "lic": "MIT",
+   "sha": "eeb0254",
+   "date": "2026-12-17",
+   "score": 68,
+   "status": "实测受限"
+  },
+  {
+   "rank": 10,
+   "name": "siyeongkkk-web/job-application-tracker-extension",
+   "stars": 5,
+   "lic": "MIT",
+   "sha": "8d44372",
+   "date": "2026-09-29",
+   "score": 67,
+   "status": "只读核验"
+  },
+  {
+   "rank": 11,
+   "name": "zoepan0109-coder/job-application-tracker-extension",
+   "stars": 23,
+   "lic": "PolyForm-Noncommercial-1.0.0（LICENSE 文件）",
+   "sha": "274cfc0",
+   "date": "2026-07-27",
+   "score": 66,
+   "status": "只读核验"
+  },
+  {
+   "rank": 12,
+   "name": "scriptscat/scriptcat",
+   "stars": 6110,
+   "lic": "GPL-3.0",
+   "sha": "796a79c",
+   "date": "2026-12-16",
+   "score": 63,
+   "status": "只读核验"
+  },
+  {
+   "rank": 13,
+   "name": "greasyfork-org/greasyfork",
+   "stars": 2183,
+   "lic": "GPL-3.0",
+   "sha": "3a1d398",
+   "date": "2026-12-17",
+   "score": 61,
+   "status": "只读核验"
+  },
+  {
+   "rank": 14,
+   "name": "Tampermonkey/tampermonkey",
+   "stars": 5981,
+   "lic": "GPL-3.0（仅旧版源码）",
+   "sha": "cdfc253",
+   "date": "2025-03-31",
+   "score": 60,
+   "status": "只读核验"
+  },
+  {
+   "rank": 15,
+   "name": "gildas-lormeau/SingleFile",
+   "stars": 23178,
+   "lic": "AGPL-3.0",
+   "sha": "e7de701",
+   "date": "2026-12-17",
+   "score": 59,
+   "status": "只读核验"
+  },
+  {
+   "rank": 16,
+   "name": "crxjs/chrome-extension-tools",
+   "stars": 4189,
+   "lic": "未查到",
+   "sha": "27d902c",
+   "date": "2026-12-04",
+   "score": 54,
+   "status": "只读核验"
+  },
+  {
+   "rank": 17,
+   "name": "quoid/userscripts",
+   "stars": 5012,
+   "lic": "GPL-3.0",
+   "sha": "8b743e3",
+   "date": "2026-05-10",
+   "score": 53,
+   "status": "只读核验"
+  },
+  {
+   "rank": 18,
+   "name": "fregante/Awesome-WebExtensions",
+   "stars": 1529,
+   "lic": "CC0-1.0",
+   "sha": "d3d4c33",
+   "date": "2026-09-17",
+   "score": 53,
+   "status": "只读核验"
+  },
+  {
+   "rank": 19,
+   "name": "PlasmoHQ/plasmo",
+   "stars": 13359,
+   "lic": "MIT",
+   "sha": "9369e28",
+   "date": "2025-05-18",
+   "score": 52,
+   "status": "只读核验"
+  },
+  {
+   "rank": 20,
+   "name": "yangfeng20/boss_batch_push",
+   "stars": 870,
+   "lic": "Apache-2.0",
+   "sha": "ca5ba96",
+   "date": "2026-08-27",
+   "score": 30,
+   "status": "只读核验"
+  }
+ ],
+ "excluded": [
+  {
+   "name": "mozilla/webextension-polyfill",
+   "reason": "仓库已归档（archived）"
+  },
+  {
+   "name": "darkreader/darkreader",
+   "reason": "和摘录、整理无关"
+  },
+  {
+   "name": "raizer88/fai-impazzire-hr",
+   "reason": "自动在 LinkedIn 举报岗位，属于对第三方平台的自动化操作，不纳入"
+  },
+  {
+   "name": "scrum-gang/jobhub-chrome",
+   "reason": "已归档，最后提交 2019-03"
+  },
+  {
+   "name": "Jianxuan-Li/junt",
+   "reason": "没有许可证，2024-01 后无提交"
+  }
+ ]
+}
